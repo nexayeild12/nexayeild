@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Company Admin Sign-In — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/auth.css">
+
+  <style>
+    body {
+      background: #000000;
+      color: #FFFFFF;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 100%;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .admin-auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: #0A0A0A;
+      border: 1px solid #333333;
+      border-radius: var(--r-xl);
+      padding: 2.75rem 2.25rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 1;
+    }
+    .admin-security-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      background: #141414;
+      border: 1px solid #333333;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 1.25rem;
+    }
+    .admin-security-banner {
+      background: #111111;
+      border: 1px solid #262626;
+      border-radius: var(--r-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+    .admin-security-banner i {
+      color: #FFFFFF;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-auth-card">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <div class="admin-security-pill">
+        <i data-lucide="shield" style="width: 13px; height: 13px;"></i>
+        <span>Command Center Clearance</span>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-bottom: 0.5rem;">
+        <i data-lucide="zap" class="text-accent" style="width: 24px; height: 24px;"></i>
+        <span style="font-family: var(--font-display); font-weight: 800; font-size: 1.4rem;">Nexa<span style="color: #A3A3A3;">Yield</span></span>
+      </div>
+      <h1 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.25rem;">Company Administration</h1>
+      <p style="font-size: 0.85rem; color: var(--muted);">Internal protocol clearing, capital allocation &amp; auditing</p>
+    </div>
+
+    <div class="admin-security-banner">
+      <i data-lucide="lock"></i>
+      <div>
+        <strong>Restricted Area:</strong> Authorized system operators only. All authentication attempts and balance adjustments are immutably logged with timestamp and IP address.
+      </div>
+    </div>
+
+    <div id="admin-auth-error" class="auth-alert hidden" style="background: rgba(255, 69, 58, 0.12); border: 1px solid rgba(255, 69, 58, 0.4); color: #FF453A; padding: 0.75rem 1rem; border-radius: var(--r-sm); font-size: 0.85rem; margin-bottom: 1.25rem;"></div>
+
+    <form id="admin-login-form">
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="admin-email" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Administrative ID / Email</label>
+        <div class="input-group">
+          <span class="input-icon"><i data-lucide="user-check"></i></span>
+          <input type="email" id="admin-email" class="input" placeholder="admin@nexayield.com" value="admin@nexayield.com" required autocomplete="username" style="background: #141414; color: #FFFFFF;">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label for="admin-password" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Master Security Password</label>
+        <div class="input-group">
+          <span class="input-icon"><i data-lucide="key"></i></span>
+          <input type="password" id="admin-password" class="input" placeholder="••••••••••••" value="AdminSecurePassword2026!" required autocomplete="current-password" style="background: #141414; color: #FFFFFF;">
+          <button type="button" class="input-action toggle-password" data-target="admin-password" aria-label="Toggle password visibility">
+            <i data-lucide="eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-admin-submit" class="btn btn-primary btn-lg btn-full" style="font-weight: 700; font-size: 0.95rem;">
+        <i data-lucide="log-in"></i>
+        <span>Authenticate &amp; Enter Command Center</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 1.75rem; text-align: center; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+      <a href="/" style="font-size: 0.82rem; color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+        <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+        <span>Return to Public Website</span>
+      </a>
+      <span style="color: #444; margin: 0 0.5rem;">•</span>
+      <a href="/login.html" style="font-size: 0.82rem; color: var(--muted); text-decoration: none;">
+        <span>Investor Portal</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Password toggle
+      document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}"></i>`;
+          if (window.lucide) lucide.createIcons({ root: btn });
+        });
+      });
+
+      // Admin Login form submit
+      const form = document.getElementById('admin-login-form');
+      const errBox = document.getElementById('admin-auth-error');
+      const submitBtn = document.getElementById('btn-admin-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i data-lucide="refresh-cw" class="spin"></i> Authenticating Clearance…';
+        if (window.lucide) lucide.createIcons({ root: submitBtn });
+
+        const email = document.getElementById('admin-email').value.trim();
+        const password = document.getElementById('admin-password').value;
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, remember_me: true })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Invalid administrative credentials');
+
+          if (data.data?.user?.role !== 'admin') {
+            throw new Error('Access Denied: This account does not possess administrative privileges.');
+          }
+
+          // Save Admin Token & User
+          localStorage.setItem('nexayield_token', data.data.accessToken);
+          localStorage.setItem('nexayield_user', JSON.stringify(data.data.user));
+
+          showToast('Administrative authorization verified. Launching Command Center…', 'success');
+
+          setTimeout(() => {
+            window.location.href = '/admin/index.html';
+          }, 600);
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="log-in"></i> <span>Authenticate &amp; Enter Command Center</span>';
+          if (window.lucide) lucide.createIcons({ root: submitBtn });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

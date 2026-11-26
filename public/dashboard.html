@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dashboard — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="NexaYield Investor Dashboard. Monitor active compounding yields, portfolio metrics, and liquidation timers.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+</head>
+<body>
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="nav-brand">
+          <i data-lucide="zap" class="text-accent" style="width:24px;height:24px;"></i>
+          <span>Nexa<span class="brand-badge">Yield</span></span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="sidebar-link active">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="#investments" class="sidebar-link open-invest-modal">
+          <i data-lucide="trending-up"></i>
+          <span>Investments</span>
+        </a>
+        <a href="/deposit.html" class="sidebar-link">
+          <i data-lucide="arrow-down-circle"></i>
+          <span>Deposit</span>
+        </a>
+        <a href="/withdraw.html" class="sidebar-link">
+          <i data-lucide="arrow-up-circle"></i>
+          <span>Withdraw</span>
+        </a>
+        <a href="/referrals.html" class="sidebar-link">
+          <i data-lucide="users"></i>
+          <span>Referrals</span>
+        </a>
+        <a href="/transactions.html" class="sidebar-link">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="/profile.html" class="sidebar-link">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <div class="user-meta">
+            <span class="name user-display-name">Investor</span>
+            <span class="role user-display-email">investor@nexayield.com</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-full btn-logout" style="justify-content:flex-start; margin-top:0.25rem;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <main class="app-main">
+      <!-- Topbar -->
+      <header class="app-topbar">
+        <div style="font-weight:600; font-size:1.1rem;" class="font-display">Investor Console</div>
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button class="btn btn-primary btn-sm open-invest-modal">
+            <i data-lucide="trending-up"></i>
+            New Investment
+          </button>
+          <a href="/deposit.html" class="btn btn-outline btn-sm">
+            <i data-lucide="arrow-down-circle"></i>
+            Deposit Funds
+          </a>
+        </div>
+      </header>
+
+      <div class="app-content">
+        <!-- Welcome Bar -->
+        <div class="welcome-bar">
+          <div>
+            <h1 class="welcome-title" id="user-greeting">Good morning, Investor</h1>
+            <div class="welcome-date" id="current-date">Tuesday, November 15, 2026</div>
+          </div>
+          <button class="btn btn-outline btn-sm open-invest-modal">
+            <i data-lucide="zap"></i>
+            Invest Now
+          </button>
+        </div>
+
+        <!-- Stats Cards Grid -->
+        <div class="stats-cards-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Available Balance</span>
+              <div class="stat-card-icon"><i data-lucide="wallet"></i></div>
+            </div>
+            <div class="stat-card-value text-accent" id="stat-balance">$0.00</div>
+            <div class="stat-card-sub">
+              <span>Ready for compounding or withdrawal</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Total Earned</span>
+              <div class="stat-card-icon green"><i data-lucide="bar-chart-2"></i></div>
+            </div>
+            <div class="stat-card-value text-success" id="stat-earned">$0.00</div>
+            <div class="stat-card-sub">
+              <span>Cumulative cycle yield + referrals</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Active Cycles</span>
+              <div class="stat-card-icon purple"><i data-lucide="layers"></i></div>
+            </div>
+            <div class="stat-card-value text-accent2" id="stat-active-count">0</div>
+            <div class="stat-card-sub">
+              <span>Compounding bi-daily (48 hrs)</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Total Deposited</span>
+              <div class="stat-card-icon amber"><i data-lucide="arrow-down"></i></div>
+            </div>
+            <div class="stat-card-value" id="stat-deposited">$0.00</div>
+            <div class="stat-card-sub">
+              <span>Lifetime confirmed capital</span>
+            </div>
+          </div>
+        </div><!-- /.stats-cards-grid -->
+
+        <!-- Withdrawal Lock Status Banner (injected by dashboard.js when active) -->
+        <div id="dash-withdrawal-lock-banner" style="display:none;"></div>
+
+        <!-- Middle Section: Chart & Quick Actions -->
+        <div class="dash-middle-grid">
+          <!-- Portfolio Growth Chart -->
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="card-title">Portfolio Compounding Trajectory</h3>
+                <p class="card-subtitle">Real-time bi-daily yield performance</p>
+              </div>
+              <span class="badge badge-accent">Live Telemetry</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="portfolioChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Quick Action Card -->
+          <div class="card quick-actions-card">
+            <div>
+              <h3 class="card-title">Fast Liquidity Actions</h3>
+              <p class="card-subtitle">Fund or withdraw your portfolio instantly</p>
+              
+              <div class="action-buttons">
+                <a href="/deposit.html" class="btn btn-primary btn-md btn-full">
+                  <i data-lucide="arrow-down-circle"></i>
+                  Deposit Capital (Cards, Paystack, Crypto)
+                </a>
+                <button class="btn btn-outline btn-md btn-full open-invest-modal">
+                  <i data-lucide="trending-up"></i>
+                  Start New 48hr Investment
+                </button>
+                <a href="/withdraw.html" class="btn btn-outline btn-md btn-full">
+                  <i data-lucide="arrow-up-circle"></i>
+                  Request Bank / USDT Withdrawal
+                </a>
+                <a href="/referrals.html" class="btn btn-ghost btn-md btn-full">
+                  <i data-lucide="users"></i>
+                  Invite & Earn 5% Commissions
+                </a>
+              </div>
+            </div>
+
+            <div style="background:var(--surface2); padding:1rem; border-radius:var(--r-md); border:1px solid var(--border); margin-top:1.5rem;">
+              <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase;">Platform Security State</div>
+              <div style="font-size:0.85rem; color:var(--success); font-weight:600; margin-top:0.25rem; display:flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="shield-check" style="width:16px;height:16px;"></i> All Systems Nominal • 100% Escrow Active
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Investments Section -->
+        <div class="dash-section-header" id="investments">
+          <h2 class="dash-section-title">Active Investments</h2>
+          <button class="btn btn-outline btn-sm open-invest-modal">
+            <i data-lucide="plus"></i> Add Plan
+          </button>
+        </div>
+        <div class="investments-grid" id="active-investments-container">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">Recent Transactions</h2>
+          <a href="/transactions.html" class="btn btn-ghost btn-sm">View All History &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tx-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <a href="/dashboard.html" class="mobile-nav-item active">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/deposit.html" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposit</span>
+      </a>
+      <a href="#invest" class="mobile-nav-item open-invest-modal">
+        <i data-lucide="trending-up"></i>
+        <span>Invest</span>
+      </a>
+      <a href="/withdraw.html" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="/profile.html" class="mobile-nav-item">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- MODAL: Create New Investment -->
+  <div class="modal-overlay" id="invest-modal">
+    <div class="modal card-accent-top">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <i data-lucide="trending-up" class="text-accent"></i>
+          <h3 style="font-size:1.3rem;">Activate Investment Plan</h3>
+        </div>
+        <button class="modal-close close-invest-modal">&times;</button>
+      </div>
+
+      <form id="invest-form">
+        <div class="form-group">
+          <label for="modal-plan-select">Choose Tier</label>
+          <select id="modal-plan-select" required>
+            <!-- Populated via API -->
+          </select>
+          <span id="modal-plan-limits" style="font-size:0.78rem; color:var(--muted); margin-top:0.25rem;"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-invest-amount">Investment Amount (USD)</label>
+          <div class="input-group">
+            <span class="input-icon"><i data-lucide="dollar-sign"></i></span>
+            <input type="number" id="modal-invest-amount" class="input" placeholder="e.g. 500" min="10" step="any" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="toggle-wrap" style="font-size:0.85rem;">
+            <input type="checkbox" id="modal-compound-toggle" checked>
+            <span>Enable 48-hour principal compounding (Yield reinvested automatically)</span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; margin-top:1.8rem;">
+          <button type="button" class="btn btn-outline btn-md btn-full close-invest-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-md btn-full">Confirm & Invest</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/main.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
+

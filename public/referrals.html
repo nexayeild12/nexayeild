@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Referral Affiliate Program — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="NexaYield Institutional Affiliate Program. Earn 5% instant commissions on all network capital inflows.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+</head>
+<body>
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="nav-brand">
+          <i data-lucide="zap" class="text-accent" style="width:24px;height:24px;"></i>
+          <span>Nexa<span class="brand-badge">Yield</span></span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="/deposit.html" class="sidebar-link">
+          <i data-lucide="arrow-down-circle"></i>
+          <span>Deposit</span>
+        </a>
+        <a href="/withdraw.html" class="sidebar-link">
+          <i data-lucide="arrow-up-circle"></i>
+          <span>Withdraw</span>
+        </a>
+        <a href="/referrals.html" class="sidebar-link active">
+          <i data-lucide="users"></i>
+          <span>Referrals</span>
+        </a>
+        <a href="/transactions.html" class="sidebar-link">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="/profile.html" class="sidebar-link">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <div class="user-meta">
+            <span class="name user-display-name">Investor</span>
+            <span class="role user-display-email">investor@nexayield.com</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-full btn-logout" style="justify-content:flex-start; margin-top:0.25rem;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div style="font-weight:600; font-size:1.1rem;" class="font-display">Partnership Network</div>
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+      </header>
+
+      <div class="app-content">
+        <!-- Hero Affiliate Banner -->
+        <div class="card card-accent-top" style="margin-bottom:2rem;">
+          <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:0.4rem;">Earn 5% Lifetime Liquidity Commissions</h2>
+          <p style="color:var(--muted); font-size:0.92rem; max-width:60ch; line-height:1.6;">
+            Invite your colleagues and friends to NexaYield. Receive instant 5% bonuses on every single deposit and every completed 48-hour profit cycle they run.
+          </p>
+
+          <div style="margin-top:1.5rem;">
+            <label style="font-size:0.85rem; font-weight:600; color:var(--muted); margin-bottom:0.4rem; display:block;">Your Unique Referral Link</label>
+            <div style="display:flex; gap:0.5rem; max-width:640px;">
+              <input type="text" id="ref-link-input" class="input" readonly style="font-family:monospace; color:var(--accent);">
+              <button class="btn btn-primary btn-md" id="btn-copy-ref-link">
+                <i data-lucide="copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referral Stats Grid -->
+        <div class="stats-cards-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Referral Code</span>
+              <div class="stat-card-icon"><i data-lucide="tag"></i></div>
+            </div>
+            <div class="stat-card-value text-accent" id="ref-code-display">NEXA</div>
+            <div class="stat-card-sub">Share code with invitees</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Total Referrals</span>
+              <div class="stat-card-icon purple"><i data-lucide="users"></i></div>
+            </div>
+            <div class="stat-card-value text-accent2" id="ref-total-count">0</div>
+            <div class="stat-card-sub">Registered accounts</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Commission Earned</span>
+              <div class="stat-card-icon green"><i data-lucide="dollar-sign"></i></div>
+            </div>
+            <div class="stat-card-value text-success" id="ref-total-earned">$0.00</div>
+            <div class="stat-card-sub">Credited directly to balance</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-label">Commission Rate</span>
+              <div class="stat-card-icon amber"><i data-lucide="percent"></i></div>
+            </div>
+            <div class="stat-card-value" id="ref-commission-rate">5% Direct Payout</div>
+            <div class="stat-card-sub">On deposits and profit yields</div>
+          </div>
+        </div>
+
+        <!-- Referred Users Table -->
+        <div class="dash-section-header" style="margin-top:2rem;">
+          <h2 class="dash-section-title">Referred Investors</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Investor Name</th>
+                <th>Email Address</th>
+                <th>KYC Status</th>
+                <th>Joined Date</th>
+              </tr>
+            </thead>
+            <tbody id="referrals-list-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Commission Log -->
+        <div class="dash-section-header" style="margin-top:2.5rem;">
+          <h2 class="dash-section-title">Affiliate Commission Log</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Referee</th>
+                <th>Source Event</th>
+                <th>Bonus Credited</th>
+                <th>Credited Date</th>
+              </tr>
+            </thead>
+            <tbody id="commissions-list-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <a href="/dashboard.html" class="mobile-nav-item">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/deposit.html" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposit</span>
+      </a>
+      <a href="/withdraw.html" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="/referrals.html" class="mobile-nav-item active">
+        <i data-lucide="users"></i>
+        <span>Affiliate</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/referrals.js"></script>
+</body>
+</html>
+

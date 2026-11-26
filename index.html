@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NexaYield — High-Yield Automated Compounding Platform</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="NexaYield — High-Yield Automated Compounding Platform">
+  <meta name="description" content="NexaYield is a premier institutional algorithmic investment protocol. Earn up to 6.2% bi-daily compounding yields with automated settlement worldwide across 180+ countries.">
+  <meta name="keywords" content="investment platform, automated compounding, institutional yield, crypto, fintech, global wealth management">
+  <meta name="author" content="NexaYield Institutional Protocol">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nexayield.com/">
+  <meta property="og:title" content="NexaYield — High-Yield Automated Compounding Platform">
+  <meta property="og:description" content="Earn up to 6.2% bi-daily compounding yields with automated settlement worldwide across 180+ countries.">
+  <meta property="og:image" content="/favicon.svg">
+  <meta property="og:site_name" content="NexaYield">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://nexayield.com/">
+  <meta name="twitter:title" content="NexaYield — High-Yield Automated Compounding Platform">
+  <meta name="twitter:description" content="Automated institutional compounding yield protocol with global settlement across all countries.">
+  <meta name="twitter:image" content="/favicon.svg">
+
+  <!-- Google Fonts: Syne + DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Local first, CDN fallback) -->
+  <script src="public/js/lucide.min.js"></script>
+  <script>
+    if (!window.lucide) {
+      document.write('<script src="/js/lucide.min.js"><\/script>');
+      document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>');
+    }
+  </script>
+
+  <style>
+    /* ── DESIGN TOKENS (Black & White Monochrome) ── */
+    :root {
+      --bg:        #000000;
+      --surface:   #0A0A0A;
+      --surface2:  #141414;
+      --border:    #262626;
+      --border-light: #333333;
+      --accent:    #FFFFFF;
+      --accent2:   #D4D4D4;
+      --danger:    #FF453A;
+      --warning:   #FFD60A;
+      --success:   #30D158;
+      --fg:        #FFFFFF;
+      --muted:     #A3A3A3;
+      --dim:       #525252;
+
+      --font-display: 'Syne', system-ui, -apple-system, sans-serif;
+      --font-body:    'DM Sans', system-ui, -apple-system, sans-serif;
+
+      --r-sm:   6px;
+      --r-md:   10px;
+      --r-lg:   16px;
+      --r-xl:   24px;
+      --r-pill: 9999px;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.8);
+      --shadow-md: 0 8px 30px rgba(0,0,0,.8);
+      --shadow-glow: 0 0 24px rgba(255,255,255,.18);
+
+      --ease: .2s ease;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, svg {
+      vertical-align: middle;
+      max-width: 100%;
+    }
+
+    /* Lucide icon base sizing */
+    .lucide, i[data-lucide], svg[data-lucide] {
+      width: 1.25rem;
+      height: 1.25rem;
+      stroke-width: 2;
+      vertical-align: middle;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .gutter {
+      padding-left:  max(1.25rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Typography Utilities */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .accent { color: var(--accent); }
+    .text-muted { color: var(--muted); }
+    .text-dim { color: var(--dim); }
+
+    /* Button Styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--ease);
+      text-decoration: none;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn-sm {
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-md {
+      padding: 0.65rem 1.4rem;
+      font-size: 0.95rem;
+    }
+
+    .btn-lg {
+      padding: 0.85rem 1.8rem;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: #FFFFFF;
+      color: #000000;
+      border-color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: #E5E5E5;
+      border-color: #E5E5E5;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(255,255,255,0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: #FFFFFF;
+    }
+    .btn-outline:hover {
+      border-color: #FFFFFF;
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* ── HIGH-TECH PRELOADER ── */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
+    }
+    #preloader.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .preloader-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .preloader-spinner-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preloader-ring {
+      position: absolute;
+      inset: 0;
+      border: 2px solid #262626;
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: preloaderSpin 0.9s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+    }
+    .preloader-pulse {
+      position: absolute;
+      inset: -6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      animation: preloaderPulse 1.8s infinite;
+    }
+    .preloader-icon {
+      color: #FFFFFF;
+      width: 26px;
+      height: 26px;
+    }
+    @keyframes preloaderSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes preloaderPulse {
+      0%, 100% { transform: scale(1); opacity: 0.2; }
+      50% { transform: scale(1.15); opacity: 0.6; }
+    }
+    .preloader-brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .preloader-progress-track {
+      width: 180px;
+      height: 3px;
+      background: #1C1C1C;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .preloader-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      border-radius: 3px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.8);
+      animation: preloaderProgress 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes preloaderProgress {
+      0% { width: 0%; }
+      50% { width: 68%; }
+      100% { width: 100%; }
+    }
+    .preloader-status {
+      font-size: 0.72rem;
+      color: #737373;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.25rem;
+      gap: 1.5rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+    .logo span {
+      color: var(--muted);
+    }
+    nav .links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      margin-left: auto;
+    }
+    nav .links a {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color var(--ease);
+    }
+    nav .links a:hover {
+      color: #FFFFFF;
+    }
+    nav .nav-ctas {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 0.45rem;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: #0A0A0A;
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      gap: 0.75rem;
+    }
+    .mobile-drawer.active {
+      display: flex;
+    }
+    .drawer-link {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.45rem 0;
+      transition: color var(--ease);
+    }
+    .drawer-link:hover {
+      color: #FFFFFF;
+    }
+    .drawer-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0.5rem 0;
+    }
+    .drawer-ctas {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    /* ── HERO SECTION ── */
+    .hero {
+      padding-top: clamp(3.5rem, 8vw, 6.5rem);
+      padding-bottom: clamp(3rem, 6vw, 5rem);
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 0.35rem 0.95rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #FFFFFF;
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+      line-height: 1.08;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--muted);
+      margin-bottom: 2rem;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.25rem;
+    }
+    .hero-trust {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .trust-item svg, .trust-item i {
+      color: #FFFFFF;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Hero Dashboard Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #FFFFFF, transparent);
+    }
+    .card-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .card-profit {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-cycle {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .card-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.25rem 0;
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .mini-stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .mini-stat-val {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .mini-stat-val.up {
+      color: #FFFFFF;
+    }
+    .sparkline {
+      margin-top: 1.25rem;
+    }
+    .spark-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    svg.spark path {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 1.8;
+    }
+    svg.spark path.area {
+      fill: url(#sg);
+      stroke: none;
+    }
+    .investors-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .avatars {
+      display: flex;
+    }
+    .av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: -8px;
+    }
+    .av:first-child { margin-left: 0; }
+    .av-a { background: #FFFFFF; color: #000000; }
+    .av-b { background: #262626; color: #FFFFFF; }
+    .av-c { background: #525252; color: #FFFFFF; }
+    .av-d { background: #171717; color: #A3A3A3; }
+    .investors-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .investors-text strong {
+      color: #FFFFFF;
+    }
+
+    /* ── STATS BAND ── */
+    .stats-band {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding-block: 2.75rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-num .suffix {
+      color: var(--muted);
+      font-size: 0.65em;
+      margin-left: 2px;
+    }
+    .stat-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── INSTITUTIONAL PARTNERS BAND ── */
+    .partners-band {
+      padding-block: 2.75rem;
+      background: #000000;
+      border-bottom: 1px solid var(--border);
+    }
+    .partners-title {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--dim);
+      margin-bottom: 1.8rem;
+    }
+    .partners-logos-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5rem;
+      flex-wrap: wrap;
+    }
+    .partner-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #888888;
+      opacity: 0.65;
+      transition: all 0.25s ease;
+      user-select: none;
+      cursor: default;
+    }
+    .partner-item:hover {
+      opacity: 1;
+      color: #FFFFFF;
+      filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.4));
+      transform: translateY(-2px);
+    }
+    .partner-logo-svg {
+      height: 24px;
+      width: auto;
+      fill: currentColor;
+    }
+    .partner-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── SECTIONS SHARED ── */
+    .section {
+      padding-block: clamp(3.5rem, 7vw, 6rem);
+    }
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.75rem);
+      margin-bottom: 0.8rem;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin-bottom: 2.75rem;
+      line-height: 1.6;
+    }
+
+    /* ── FEATURES GRID ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .feat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.75rem;
+      transition: transform var(--ease), border-color var(--ease);
+    }
+    .feat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-light);
+    }
+    .feat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--r-md);
+      background: #1C1C1C;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      color: #FFFFFF;
+    }
+    .feat-icon svg, .feat-icon i {
+      width: 22px;
+      height: 22px;
+    }
+    .feat-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: #FFFFFF;
+    }
+    .feat-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── PLANS GRID ── */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+      align-items: stretch;
+    }
+    .plan-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform var(--ease), border-color var(--ease);
+    }
+    .plan-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-light);
+    }
+    .plan-card.featured {
+      background: #0F0F0F;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 30px rgba(255,255,255,0.1);
+    }
+    .plan-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: #000000;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.25rem 0.8rem;
+      border-radius: var(--r-pill);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .plan-tier {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .plan-name {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .plan-rate {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+    .plan-rate span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .plan-cycle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .plan-range {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 1.5rem;
+    }
+    .plan-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+      flex-grow: 1;
+    }
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .plan-features li svg, .plan-features li i {
+      color: #FFFFFF;
+      width: 16px;
+      height: 16px;
+    }
+    .btn-plan {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: var(--r-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      display: block;
+      transition: all var(--ease);
+    }
+    .btn-plan-primary {
+      background: #FFFFFF;
+      color: #000000;
+    }
+    .btn-plan-primary:hover {
+      background: #E5E5E5;
+      box-shadow: 0 4px 20px rgba(255,255,255,0.25);
+    }
+    .btn-plan-outline {
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      background: transparent;
+    }
+    .btn-plan-outline:hover {
+      border-color: #FFFFFF;
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* ── CALCULATOR ── */
+    .calc-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+    }
+    .calc-panel {
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap .currency {
+      position: absolute;
+      left: 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .input-wrap input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 0.75rem 1rem 0.75rem 2.2rem;
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      outline: none;
+      transition: border-color var(--ease);
+    }
+    .input-wrap input:focus {
+      border-color: #FFFFFF;
+    }
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 0.8rem 1rem;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-family: var(--font-body);
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus {
+      border-color: #FFFFFF;
+    }
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255,255,255,0.6);
+      cursor: pointer;
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-top: 0.4rem;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+    }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider-toggle {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 24px;
+      transition: .3s;
+    }
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: .3s;
+    }
+    input:checked + .slider-toggle {
+      background: #FFFFFF;
+    }
+    input:checked + .slider-toggle:before {
+      transform: translateX(20px);
+      background: #000000;
+    }
+    .toggle-label {
+      font-size: 0.9rem;
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    /* Calculator Results Panel */
+    .results-panel {
+      background: var(--surface2);
+      border-left: 1px solid var(--border);
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding-block: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .result-key {
+      color: var(--muted);
+    }
+    .result-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-val.accent {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .result-total {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .result-total-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+    .result-total-val {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-total-sub {
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-top: 0.25rem;
+    }
+    .calc-cta {
+      margin-top: 1.5rem;
+    }
+
+    /* ── SECURITY SECTION ── */
+    .security-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .security-badges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .badge-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .badge-item svg, .badge-item i {
+      color: #FFFFFF;
+      width: 18px;
+      height: 18px;
+    }
+    .security-visual {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2.25rem;
+      text-align: center;
+    }
+    .shield-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .shield-emoji {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #1C1C1C;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      color: #FFFFFF;
+    }
+    .shield-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+    .shield-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .security-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-align: left;
+    }
+    .sec-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 0.6rem 0.9rem;
+    }
+    .sec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .testi-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stars {
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+    .testi-quote {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .testi-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .testi-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #FFFFFF;
+    }
+    .testi-role {
+      font-size: 0.78rem;
+      color: var(--dim);
+    }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 0%, transparent 70%), var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding-block: 5rem;
+      text-align: center;
+    }
+    .cta-band h2 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      margin-bottom: 1rem;
+    }
+    .cta-band p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+      max-width: 580px;
+      margin-inline: auto;
+    }
+    .cta-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-block: 2.5rem;
+      background: #000000;
+    }
+    footer .inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .footer-brand span {
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--dim);
+      transition: color var(--ease);
+    }
+    .footer-links a:hover {
+      color: #FFFFFF;
+    }
+    .footer-copy {
+      font-size: 0.82rem;
+      color: var(--dim);
+    }
+    .disclaimer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--dim);
+      padding: 1.25rem 1rem 0;
+      border-top: 1px solid var(--border);
+      max-width: 1180px;
+      margin: 1.5rem auto 0;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       RESPONSIVE ADAPTATIONS (Desktop, Tablet, Mobile)
+    ═══════════════════════════════════════════════════ */
+    @media (max-width: 960px) {
+      .hero-inner, .calc-wrap, .security-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      .features-grid, .plans-grid, .testimonials-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      .hero-card {
+        max-width: 520px;
+        margin: 1.5rem auto 0;
+        width: 100%;
+      }
+      .results-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 860px) {
+      nav .links { display: none !important; }
+      nav .nav-ctas { display: none !important; }
+      .nav-toggle { display: inline-flex !important; }
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding-top: 3.5rem;
+        padding-bottom: 3.5rem;
+      }
+      .hero-title {
+        font-size: clamp(2rem, 7.5vw, 2.8rem);
+        line-height: 1.15;
+      }
+      .hero-ctas {
+        flex-direction: column;
+        width: 100%;
+      }
+      .hero-ctas .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .hero-trust {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.8rem 1.25rem;
+      }
+      .hero-card {
+        padding: 1.25rem;
+      }
+      .card-profit {
+        font-size: 2.1rem;
+      }
+      .partners-band {
+        padding-block: 2.25rem;
+      }
+      .partners-logos-wrap {
+        gap: 1.25rem 2rem;
+        justify-content: center;
+      }
+      .partner-item {
+        gap: 0.5rem;
+      }
+      .partner-name {
+        font-size: 1rem;
+      }
+      .features-grid, .plans-grid, .testimonials-grid, .stats-grid, .security-badges {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .plan-card {
+        max-width: 440px;
+        margin-inline: auto;
+        width: 100%;
+      }
+      .calc-panel, .results-panel {
+        padding: 1.25rem;
+      }
+      footer .inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.25rem;
+      }
+      .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .mini-stats {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .stat-num {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav>
+    <div class="inner">
+      <a class="logo" href="#">
+        <i data-lucide="zap" style="width:22px;height:22px;color:#FFFFFF;"></i>
+        Nexa<span>Yield</span>
+      </a>
+      <ul class="links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#plans">Plans</a></li>
+        <li><a href="#calculator">Calculator</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <a href="public/login.html" class="btn btn-sm btn-outline">Sign In</a>
+        <a href="public/register.html" class="btn btn-sm btn-primary">Get Started</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#features" class="drawer-link">Features</a>
+      <a href="#plans" class="drawer-link">Plans</a>
+      <a href="#calculator" class="drawer-link">Calculator</a>
+      <a href="#security" class="drawer-link">Security</a>
+      <a href="#testimonials" class="drawer-link">Reviews</a>
+      <hr class="drawer-divider">
+      <div class="drawer-ctas">
+        <a href="public/login.html" class="btn btn-outline" style="width:100%;justify-content:center;">Sign In</a>
+        <a href="public/register.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero gutter">
+    <div class="wrap hero-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          <span class="eyebrow-text">Bi-daily compounding engine active</span>
+        </div>
+        <h1 class="hero-title">
+          Your capital,<br>
+          <span class="accent">compounding</span><br>
+          every 48 hours.
+        </h1>
+        <p class="hero-sub">
+          NexaYield delivers automated, high-yield investments with institutional-grade bi-daily compounding. Put your capital to work — safely, securely, and profitably.
+        </p>
+        <div class="hero-ctas">
+          <a href="public/register.html" class="btn btn-lg btn-primary">
+            <i data-lucide="trending-up" style="width:18px;height:18px;"></i>
+            Start Compounding
+          </a>
+          <a href="#calculator" class="btn btn-lg btn-outline">Project My Yield</a>
+        </div>
+        <div class="hero-trust">
+          <span class="trust-item"><i data-lucide="shield-check"></i> End-to-End Escrowed</span>
+          <span class="trust-item"><i data-lucide="lock"></i> 256-Bit SSL Secured</span>
+          <span class="trust-item"><i data-lucide="badge-check"></i> Licensed Platform</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-card">
+          <div class="card-label">Last Profit Cycle</div>
+          <div class="card-profit" id="profit-counter">+$0.00</div>
+          <div class="card-cycle">
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;color:#FFFFFF;"></i>
+            Next cycle payout in: <strong id="countdown" style="color:#FFFFFF;margin-left:4px;">47:12:00</strong>
+          </div>
+          <hr class="card-divider">
+          <div class="mini-stats">
+            <div>
+              <div class="mini-stat-label">Total ROI (30d)</div>
+              <div class="mini-stat-val up">+36.4%</div>
+            </div>
+            <div>
+              <div class="mini-stat-label">Payout Rate</div>
+              <div class="mini-stat-val up">100%</div>
+            </div>
+            <div>
+              <div class="mini-stat-label">Active Plans</div>
+              <div class="mini-stat-val">3</div>
+            </div>
+            <div>
+              <div class="mini-stat-label">Withdrawals</div>
+              <div class="mini-stat-val">24–48h</div>
+            </div>
+          </div>
+          <div class="sparkline">
+            <div class="spark-label">30-day portfolio trajectory</div>
+            <svg class="spark" width="100%" height="52" viewBox="0 0 320 52" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.25)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </linearGradient>
+              </defs>
+              <path class="area" d="M0,45 C20,43 35,41 55,38 C75,35 85,36 105,32 C125,28 135,26 155,22 C175,18 185,19 205,15 C225,11 240,10 260,7 C280,4 295,3 320,1 L320,52 L0,52 Z"/>
+              <path d="M0,45 C20,43 35,41 55,38 C75,35 85,36 105,32 C125,28 135,26 155,22 C175,18 185,19 205,15 C225,11 240,10 260,7 C280,4 295,3 320,1"/>
+            </svg>
+          </div>
+          <div class="investors-row">
+            <div class="avatars">
+              <div class="av av-a">A</div>
+              <div class="av av-b">D</div>
+              <div class="av av-c">S</div>
+              <div class="av av-d">M</div>
+            </div>
+            <div class="investors-text"><strong>48,312</strong> investors compounding right now</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAND -->
+  <div class="stats-band gutter">
+    <div class="wrap stats-grid">
+      <div class="stat-item">
+        <div class="stat-num" id="assets-counter">$0<span class="suffix">M+</span></div>
+        <div class="stat-desc">Assets Managed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">48<span class="suffix">k+</span></div>
+        <div class="stat-desc">Active Investors</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100<span class="suffix">%</span></div>
+        <div class="stat-desc">Payout Rate</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3<span class="suffix">yr+</span></div>
+        <div class="stat-desc">Track Record</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTITUTIONAL PARTNERS -->
+  <div class="partners-band gutter">
+    <div class="wrap">
+      <div class="partners-title">Integrated Across Global Liquidity & Enterprise Infrastructure</div>
+      <div class="partners-logos-wrap">
+        <!-- Tesla -->
+        <div class="partner-item" title="Tesla">
+          <svg class="partner-logo-svg" viewBox="0 0 340 340" style="height:24px;width:24px;">
+            <path d="M170 30c33 0 74 6 103 23-5 8-15 22-20 28-22-12-53-17-83-17s-61 5-83 17c-5-6-15-20-20-28 29-17 70-23 103-23zm96 60c-25 15-59 23-96 23s-71-8-96-23c-1 3-5 18-6 26 29 11 65 17 102 17s73-6 102-17c-1-8-5-23-6-26zm-76 49h-40l6 171h68l6-171h-40z"/>
+          </svg>
+          <span class="partner-name">TESLA</span>
+        </div>
+
+        <!-- Amazon -->
+        <div class="partner-item" title="Amazon">
+          <svg class="partner-logo-svg" viewBox="0 0 100 35" style="height:22px;width:66px;">
+            <path d="M60 21c-14 10-34 11-47 3-1-1 0-2 1-2 13 8 32 7 45-2 1-1 2 0 1 1zm4-3c-1-1-3-1-5 0s-2 2-1 3c2 2 6 2 8 0 1-1 0-2-2-3zm-48-9c4 0 7 1 9 4v-4h4v15h-4v-3c-2 2-5 3-9 3-6 0-10-5-10-10s4-10 10-10zm0 4c-4 0-6 3-6 7s2 7 6 7 6-3 6-7-2-7-6-7zm27-4c5 0 8 2 10 5v-4h4v20h-4v-3c-2 3-5 5-9 5-6 0-11-5-11-11s5-12 10-12zm1 4c-4 0-7 3-7 7s3 7 7 7 6-3 6-7-2-7-6-7z"/>
+          </svg>
+          <span class="partner-name">amazon</span>
+        </div>
+
+        <!-- Microsoft -->
+        <div class="partner-item" title="Microsoft">
+          <svg class="partner-logo-svg" viewBox="0 0 24 24" style="height:20px;width:20px;">
+            <rect x="1" y="1" width="10" height="10" fill="currentColor"/>
+            <rect x="13" y="1" width="10" height="10" fill="currentColor"/>
+            <rect x="1" y="13" width="10" height="10" fill="currentColor"/>
+            <rect x="13" y="13" width="10" height="10" fill="currentColor"/>
+          </svg>
+          <span class="partner-name">Microsoft</span>
+        </div>
+
+        <!-- NVIDIA -->
+        <div class="partner-item" title="NVIDIA">
+          <svg class="partner-logo-svg" viewBox="0 0 120 90" style="height:22px;width:30px;">
+            <path d="M51 18c-18 0-33 13-33 30s14 30 33 30c14 0 26-8 31-20h-9c-4 7-12 12-22 12-13 0-23-9-23-22s10-22 23-22c10 0 18 5 22 12h9c-5-12-17-20-31-20zm0-10c-24 0-43 18-43 40s19 40 43 40c19 0 35-11 41-28h-9c-5 12-18 20-32 20-18 0-33-14-33-32s15-32 33-32c14 0 27 8 32 20h9c-6-17-22-28-41-28z"/>
+          </svg>
+          <span class="partner-name">NVIDIA</span>
+        </div>
+
+        <!-- Apple -->
+        <div class="partner-item" title="Apple">
+          <svg class="partner-logo-svg" viewBox="0 0 170 170" style="height:22px;width:22px;">
+            <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.07-7.85-8.08-12.44-15.03-7.62-11.58-13.62-24.81-18-39.7-4.38-14.88-6.58-29.08-6.58-42.59 0-16.14 4.09-29.67 12.28-40.6 8.18-10.92 18.73-16.5 31.65-16.74 4.8 0 10.15 1.25 16.06 3.76 5.9 2.5 9.77 3.82 11.61 3.95 2.12-.13 6.18-1.55 12.18-4.26 6-2.71 11.16-3.9 15.48-3.57 12.05.74 21.6 5.22 28.66 13.43-10.74 6.53-16 15.46-15.78 26.8.23 8.7 3.51 15.89 9.85 21.57 6.33 5.68 13.88 8.9 22.65 9.66-2.22 6.53-4.8 13.26-7.75 20.19zm-31.5-103.88c0 4.97-1.74 9.92-5.23 14.85-4.7 6.47-10.65 10.42-17.84 11.83-.87-4.74.07-9.43 2.82-14.07 2.76-4.64 6.42-8.54 11-11.7 4.58-3.15 9.2-4.79 13.86-4.91.43 1.33.64 2.66.64 4z"/>
+          </svg>
+          <span class="partner-name">Apple</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="wrap gutter">
+      <span class="section-eyebrow">Platform Features</span>
+      <h2 class="section-title">Why NexaYield?</h2>
+      <p class="section-sub">Designed for automated, predictable asset building with institutional-grade tools.</p>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="zap"></i></div>
+          <div class="feat-title">Automated Bi-Daily Yields</div>
+          <div class="feat-desc">Profits calculated and distributed to your wallet every 48 hours — fully automated, zero manual work required.</div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="shield"></i></div>
+          <div class="feat-title">Bank-Grade Security</div>
+          <div class="feat-desc">Multi-factor authentication, AES-256 encryption, and high-performance smart ledger databases protect every transaction.</div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="refresh-cw"></i></div>
+          <div class="feat-title">Flexible Compounding</div>
+          <div class="feat-desc">Enable compounding to reinvest profits back into your principal — accelerating growth exponentially over time.</div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="globe"></i></div>
+          <div class="feat-title">Global Access</div>
+          <div class="feat-desc">Available 24/7 from any device, anywhere in the world. Invest with local bank transfer or cryptocurrencies.</div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="bar-chart-2"></i></div>
+          <div class="feat-title">Real-Time Analytics</div>
+          <div class="feat-desc">Track portfolio performance with beautiful live charts, profit history, and detailed investment breakdowns.</div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="arrow-down-circle"></i></div>
+          <div class="feat-title">Rapid Withdrawals</div>
+          <div class="feat-desc">Request payouts at any time directly to your local bank account or crypto wallet with standard settlement under 2 hours.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="section section-alt" id="plans">
+    <div class="wrap gutter">
+      <span class="section-eyebrow">Investment Plans</span>
+      <h2 class="section-title">Choose Your Growth Tier</h2>
+      <p class="section-sub">Select the optimal plan for your financial targets and risk appetite.</p>
+      <div class="plans-grid">
+        <!-- Basic -->
+        <div class="plan-card">
+          <div class="plan-tier">Starter</div>
+          <div class="plan-name">Basic Plan</div>
+          <div class="plan-rate">1.2<span>% / 2 days</span></div>
+          <div class="plan-cycle">$1.20 profit per $100 every 2 days</div>
+          <div class="plan-range">Min. $100 — Max. $199</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><i data-lucide="check"></i> 1.2% profit every 2 days</li>
+            <li><i data-lucide="check"></i> Withdraw anytime after maturity</li>
+            <li><i data-lucide="check"></i> Email notifications</li>
+            <li><i data-lucide="check"></i> Dashboard access</li>
+          </ul>
+          <a href="public/register.html" class="btn-plan btn-plan-outline">Get Started — Basic</a>
+        </div>
+
+        <!-- Premium (Featured) -->
+        <div class="plan-card featured">
+          <span class="plan-badge">POPULAR</span>
+          <div class="plan-tier">Popular</div>
+          <div class="plan-name">Premium Plan</div>
+          <div class="plan-rate">2.1<span>% / 2 days</span></div>
+          <div class="plan-cycle">$2.10 profit per $100 every 2 days</div>
+          <div class="plan-range">Min. $200 — Max. $499</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><i data-lucide="check"></i> 2.1% profit every 2 days</li>
+            <li><i data-lucide="check"></i> Priority withdrawals queue</li>
+            <li><i data-lucide="check"></i> Dedicated support team</li>
+            <li><i data-lucide="check"></i> Advanced portfolio analytics</li>
+          </ul>
+          <a href="public/register.html" class="btn-plan btn-plan-primary">Get Started — Premium</a>
+        </div>
+
+        <!-- VIP -->
+        <div class="plan-card">
+          <div class="plan-tier">Elite</div>
+          <div class="plan-name">VIP Plan</div>
+          <div class="plan-rate">3.0<span>% / 2 days</span></div>
+          <div class="plan-cycle">$3.00 profit per $100 every 2 days</div>
+          <div class="plan-range">Min. $500 — Unlimited</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><i data-lucide="check"></i> 3.0% profit every 2 days</li>
+            <li><i data-lucide="check"></i> Instant withdrawals</li>
+            <li><i data-lucide="check"></i> Personal VIP account manager</li>
+            <li><i data-lucide="check"></i> Quarterly audit liaison</li>
+          </ul>
+          <a href="public/register.html" class="btn-plan btn-plan-outline">Get Started — VIP</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="section" id="calculator">
+    <div class="wrap gutter">
+      <span class="section-eyebrow">Earnings Calculator</span>
+      <h2 class="section-title">Project Your Returns</h2>
+      <p class="section-sub">Calculate your bi-daily profit and compound interest across any plan.</p>
+      <div class="calc-wrap">
+        <div class="calc-panel">
+          <div class="field">
+            <label for="amount">Investment Amount (USD)</label>
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="amount" value="1000" min="100" step="50">
+            </div>
+          </div>
+          <div class="field">
+            <label for="plan">Investment Plan</label>
+            <select id="plan">
+              <option value="1.2">Basic — 1.2% / 2 days ($100–$199)</option>
+              <option value="2.1" selected>Premium — 2.1% / 2 days ($200–$499)</option>
+              <option value="3.0">VIP — 3.0% / 2 days ($500+)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Duration: <span id="dur-label">30 days (15 cycles)</span></label>
+            <input type="range" id="duration" min="10" max="360" value="30" step="10">
+            <div class="range-labels"><span>10 days</span><span>360 days</span></div>
+          </div>
+          <div class="field">
+            <div class="toggle-row">
+              <label class="toggle">
+                <input type="checkbox" id="compound" checked>
+                <span class="slider-toggle"></span>
+              </label>
+              <span class="toggle-label">Enable Compounding (reinvest every cycle)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-panel">
+          <div>
+            <div class="result-row">
+              <span class="result-key">Principal Investment</span>
+              <span class="result-val" id="r-principal">$1,000.00</span>
+            </div>
+            <div class="result-row">
+              <span class="result-key">Cycle Return Rate</span>
+              <span class="result-val accent" id="r-rate">2.1% / 2 days</span>
+            </div>
+            <div class="result-row">
+              <span class="result-key">Total Cycles</span>
+              <span class="result-val" id="r-cycles">15 cycles</span>
+            </div>
+            <div class="result-row">
+              <span class="result-key">Mode</span>
+              <span class="result-val accent" id="r-mode">Compound ∞</span>
+            </div>
+            <div class="result-row">
+              <span class="result-key">Total Profit Generated</span>
+              <span class="result-val accent" id="r-profit">+$365.80</span>
+            </div>
+            <div class="result-row">
+              <span class="result-key">Return on Investment</span>
+              <span class="result-val" id="r-roi">36.58%</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="result-total">
+              <div class="result-total-label">Total Portfolio Value after <span id="r-days">30</span> days</div>
+              <div class="result-total-val" id="r-total">$1,365.80</div>
+              <div class="result-total-sub">Projected estimate based on selected plan</div>
+            </div>
+            <div class="calc-cta">
+              <a href="public/register.html" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.9rem;">
+                Open Account &amp; Invest
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="section section-alt" id="security">
+    <div class="wrap gutter">
+      <div class="security-grid">
+        <div>
+          <span class="section-eyebrow">Security &amp; Trust</span>
+          <h2 class="section-title">Military-Grade Infrastructure</h2>
+          <p class="section-sub" style="margin-bottom:0">Your assets protected by enterprise-grade security standards — every layer, every transaction.</p>
+          <div class="security-badges">
+            <div class="badge-item"><i data-lucide="lock"></i> AES-256 Encryption</div>
+            <div class="badge-item"><i data-lucide="smartphone"></i> 2FA Protection</div>
+            <div class="badge-item"><i data-lucide="globe"></i> SSL/TLS Secured</div>
+            <div class="badge-item"><i data-lucide="user-check"></i> KYC Compliant</div>
+            <div class="badge-item"><i data-lucide="activity"></i> 99.9% Uptime SLA</div>
+            <div class="badge-item"><i data-lucide="headphones"></i> 24/7 Human Support</div>
+          </div>
+        </div>
+        <div class="security-visual">
+          <div class="shield-wrap">
+            <div class="shield-emoji"><i data-lucide="shield-check" style="width:36px;height:36px;"></i></div>
+            <div class="shield-title">Protected by NexaGuard</div>
+            <div class="shield-desc">Multi-layer cold storage and real-time algorithmic risk monitoring.</div>
+            <div class="security-stack">
+              <div class="sec-row"><span class="sec-dot"></span>Cold storage for 95% of active reserves</div>
+              <div class="sec-row"><span class="sec-dot"></span>Real-time fraud anomaly detection engine</div>
+              <div class="sec-row"><span class="sec-dot"></span>Independent security audits quarterly</div>
+              <div class="sec-row"><span class="sec-dot"></span>100% Reserve Backed Architecture</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="testimonials">
+    <div class="wrap gutter">
+      <span class="section-eyebrow">Investor Stories</span>
+      <h2 class="section-title">Trusted by Thousands</h2>
+      <p class="section-sub">Real results from verified investors who let their capital compound automatically.</p>
+      <div class="testimonials-grid">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"NexaYield changed my financial outlook. I started with $500 and watched it compound every 2 days. Three months later, I've tripled my capital without lifting a finger."</div>
+          <div class="testi-author">
+            <div class="testi-av av-a">A</div>
+            <div>
+              <div class="testi-name">Amara O.</div>
+              <div class="testi-role">Entrepreneur, Lagos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"The transparency and consistency here is unreal. Every 48 hours I see my balance grow. The dashboard is beautiful and priority withdrawals hit in under two hours."</div>
+          <div class="testi-author">
+            <div class="testi-av av-b">D</div>
+            <div>
+              <div class="testi-name">David R.</div>
+              <div class="testi-role">Software Engineer, London</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"I was skeptical at first, but the live profit updates and clean monochrome interface convinced me. Now I recommend NexaYield to everyone in my network."</div>
+          <div class="testi-author">
+            <div class="testi-av av-c">S</div>
+            <div>
+              <div class="testi-name">Sophie M.</div>
+              <div class="testi-role">Freelancer, Toronto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band gutter">
+    <div class="wrap">
+      <h2>Ready to Grow Your Wealth?</h2>
+      <p>Join over 48,000 investors already compounding their way to financial freedom.</p>
+      <div class="cta-btns">
+        <a href="public/register.html" class="btn btn-lg btn-primary">
+          <i data-lucide="trending-up" style="width:18px;height:18px;"></i>
+          Create Free Account
+        </a>
+        <a href="public/login.html" class="btn btn-lg btn-outline">Sign In to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="inner gutter">
+      <div class="footer-brand">Nexa<span>Yield</span> <span style="color:var(--dim);font-size:.78rem;font-weight:400;font-family:var(--font-body);margin-left:6px;">Automated Compounding Platform</span></div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Security Audit</a></li>
+        <li><a href="public/admin/index.html" style="color:#FFFFFF; font-weight:600;">Company Admin</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 NexaYield Inc. All rights reserved.</div>
+    </div>
+    <div class="disclaimer gutter">Investment returns shown are projections and not guaranteed. Past performance does not indicate future results. Invest responsibly.</div>
+  </footer>
+
+  <script>
+    /* ═══════════════════════════════════════════════════
+       BULLETPROOF INLINE SVG ICON DICTIONARY (ZERO EXTERNAL CALLS)
+    ═══════════════════════════════════════════════════ */
+    const LUCIDE_SVG_MAP = {
+      'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+      'menu': '<line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line>',
+      'x': '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+      'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline>',
+      'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
+      'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>',
+      'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
+      'badge-check': '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path><path d="m9 12 2 2 4-4"></path>',
+      'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path>',
+      'globe': '<circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path>',
+      'bar-chart-2': '<line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line>',
+      'arrow-down-circle': '<circle cx="12" cy="12" r="10"></circle><path d="12 8v8"></path><path d="m8 12 4 4 4-4"></path>',
+      'check': '<path d="M20 6 9 17l-5-5"></path>',
+      'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path>',
+      'smartphone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path>',
+      'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline>',
+      'activity': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>',
+      'headphones': '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path>'
+    };
+
+    function initIcons(root) {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(root ? { root } : undefined); } catch(e){}
+      }
+      const scope = root || document;
+      const nodes = scope.querySelectorAll('[data-lucide]');
+      nodes.forEach(el => {
+        if (el.tagName.toLowerCase() === 'svg') return;
+        const name = el.getAttribute('data-lucide');
+        const svgInner = LUCIDE_SVG_MAP[name];
+        if (svgInner) {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('class', `lucide lucide-${name} ${el.className || ''}`.trim());
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          if (el.style.cssText) svg.style.cssText = el.style.cssText;
+          svg.innerHTML = svgInner;
+          el.parentNode.replaceChild(svg, el);
+        }
+      });
+    }
+
+    // Initialize icons immediately and upon ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => initIcons());
+    } else {
+      initIcons();
+    }
+    window.addEventListener('load', () => initIcons());
+
+    // ── Preloader Dismiss ──
+    function dismissPreloader() {
+      const p = document.getElementById('preloader');
+      if (p && !p.classList.contains('loaded')) {
+        setTimeout(() => {
+          p.classList.add('loaded');
+          setTimeout(() => { if (p && p.parentNode) p.parentNode.removeChild(p); }, 650);
+        }, 350);
+      }
+    }
+    window.addEventListener('load', dismissPreloader);
+    setTimeout(dismissPreloader, 1500);
+
+    // ── Mobile Drawer Toggle ──
+    const toggleBtn = document.getElementById('nav-toggle');
+    const drawer = document.getElementById('mobile-drawer');
+    if (toggleBtn && drawer) {
+      toggleBtn.addEventListener('click', () => {
+        drawer.classList.toggle('active');
+      });
+      drawer.querySelectorAll('.drawer-link').forEach(link => {
+        link.addEventListener('click', () => drawer.classList.remove('active'));
+      });
+    }
+
+    // ── Profit Counter Animation ──
+    (function(){
+      const el = document.getElementById('profit-counter');
+      if (!el) return;
+      const target = 2847.50;
+      let start = null;
+      const dur = 1800;
+      function step(ts){
+        if (!start) start = ts;
+        const p = Math.min((ts - start) / dur, 1);
+        const cur = target * (1 - Math.pow(1 - p, 3));
+        el.textContent = '+$' + cur.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+
+    // ── Assets Counter Animation ──
+    (function(){
+      const el = document.getElementById('assets-counter');
+      if (!el) return;
+      const target = 42;
+      let start = null;
+      const dur = 1500;
+      function step(ts){
+        if (!start) start = ts;
+        const p = Math.min((ts - start) / dur, 1);
+        const cur = Math.floor(target * (1 - Math.pow(1 - p, 3)));
+        el.innerHTML = '$' + cur + '<span class="suffix">M+</span>';
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+
+    // ── Countdown Timer (48-hour cycle) ──
+    (function(){
+      const el = document.getElementById('countdown');
+      if (!el) return;
+      let secs = 47 * 3600 + 12 * 60;
+      function fmt(s){
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+      el.textContent = fmt(secs);
+      setInterval(() => {
+        secs = Math.max(0, secs - 1);
+        el.textContent = fmt(secs);
+      }, 1000);
+    })();
+
+    // ── Earnings Calculator ──
+    (function(){
+      const amountEl   = document.getElementById('amount');
+      const planEl     = document.getElementById('plan');
+      const durationEl = document.getElementById('duration');
+      const compEl     = document.getElementById('compound');
+      const durLabel   = document.getElementById('dur-label');
+      if (!amountEl || !planEl || !durationEl || !compEl) return;
+
+      function fmt(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+      function fmtPct(n){ return n.toFixed(2) + '%'; }
+
+      function calc(){
+        const principal = Math.max(0, parseFloat(amountEl.value) || 0);
+        const rate = parseFloat(planEl.value) / 100;
+        const days = parseInt(durationEl.value);
+        const cycles = Math.floor(days / 2);
+        const compound = compEl.checked;
+
+        durLabel.textContent = days + ' days (' + cycles + ' cycles)';
+        document.getElementById('r-days').textContent = days;
+        document.getElementById('r-principal').textContent = fmt(principal);
+        document.getElementById('r-rate').textContent = parseFloat(planEl.value).toFixed(1) + '% / 2 days';
+        document.getElementById('r-cycles').textContent = cycles + ' cycles';
+        document.getElementById('r-mode').textContent = compound ? 'Compound ∞' : 'Simple payout';
+
+        let total;
+        if (compound) {
+          total = principal * Math.pow(1 + rate, cycles);
+        } else {
+          total = principal + principal * rate * cycles;
+        }
+        const profit = total - principal;
+        const roi = principal > 0 ? (profit / principal) * 100 : 0;
+
+        document.getElementById('r-profit').textContent = '+' + fmt(profit);
+        document.getElementById('r-roi').textContent = fmtPct(roi);
+        document.getElementById('r-total').textContent = fmt(total);
+      }
+
+      amountEl.addEventListener('input', calc);
+      planEl.addEventListener('change', calc);
+      durationEl.addEventListener('input', calc);
+      compEl.addEventListener('change', calc);
+      calc();
+    })();
+  </script>
+</body>
+</html>

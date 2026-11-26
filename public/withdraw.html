@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Withdraw Capital — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="Request automated capital disbursement and yield settlement to your international bank account or crypto wallet.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+</head>
+<body>
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="nav-brand">
+          <i data-lucide="zap" class="text-accent" style="width:24px;height:24px;"></i>
+          <span>Nexa<span class="brand-badge">Yield</span></span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="/deposit.html" class="sidebar-link">
+          <i data-lucide="arrow-down-circle"></i>
+          <span>Deposit</span>
+        </a>
+        <a href="/withdraw.html" class="sidebar-link active">
+          <i data-lucide="arrow-up-circle"></i>
+          <span>Withdraw</span>
+        </a>
+        <a href="/referrals.html" class="sidebar-link">
+          <i data-lucide="users"></i>
+          <span>Referrals</span>
+        </a>
+        <a href="/transactions.html" class="sidebar-link">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="/profile.html" class="sidebar-link">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <div class="user-meta">
+            <span class="name user-display-name">Investor</span>
+            <span class="role user-display-email">investor@nexayield.com</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-full btn-logout" style="justify-content:flex-start; margin-top:0.25rem;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div style="font-weight:600; font-size:1.1rem;" class="font-display">Capital Liquidation</div>
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+      </header>
+
+      <div class="app-content" style="max-width: 900px;">
+        <div class="card card-accent-top">
+          <div class="card-header" style="margin-bottom:1.8rem;">
+            <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:0.25rem;">Withdraw Profits & Capital</h2>
+            <p style="color:var(--muted); font-size:0.92rem;">Direct settlement to your local bank or crypto wallet within 2-24 hours.</p>
+          </div>
+
+          <!-- Balance Callout -->
+          <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-md); padding:1.25rem; margin-bottom:1.8rem; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:0.8rem; color:var(--muted); text-transform:uppercase;">Available Withdrawable Balance</div>
+              <div style="font-family:var(--font-display); font-size:1.8rem; font-weight:800; color:var(--accent);" id="with-avail-balance">$0.00</div>
+            </div>
+            <a href="/deposit.html" class="btn btn-outline btn-sm">Add Funds</a>
+          </div>
+
+          <form id="withdrawal-form">
+            <div class="form-group">
+              <label for="withdrawal-method">Withdrawal Method / Settlement Rail</label>
+              <select id="withdrawal-method" class="input" style="background:var(--surface2);" required>
+                <option value="bank_wire" selected>International Bank Wire (SWIFT / IBAN / ACH / SEPA — All Countries)</option>
+                <option value="bank_transfer">Local / Domestic Bank Transfer</option>
+                <option value="usdt_trc20">USDT (TRC20 — Global Instant Settlement)</option>
+                <option value="usdt_erc20">USDT (ERC20 — Ethereum Global)</option>
+                <option value="bitcoin">Bitcoin (BTC Network — Worldwide)</option>
+                <option value="ethereum">Ethereum (ETH Network — Worldwide)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label for="with-amount">Withdrawal Amount (USD)</label>
+                <button type="button" id="btn-max-amount" style="background:none; border:none; color:var(--accent); font-size:0.8rem; cursor:pointer; font-weight:600;">Use Max Balance</button>
+              </div>
+              <div class="input-group">
+                <span class="input-icon"><i data-lucide="dollar-sign"></i></span>
+                <input type="number" id="with-amount" class="input" placeholder="Min. $20.00" min="20" step="any" required>
+              </div>
+            </div>
+
+            <!-- Dynamic International / Domestic Bank Fields -->
+            <div id="bank-details-fields">
+              <div class="form-group">
+                <label for="bank_country">Beneficiary Country</label>
+                <select id="bank_country" class="input" style="background:var(--surface2);">
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="European Union">European Union / SEPA</option>
+                  <option value="Nigeria">Nigeria</option>
+                  <option value="United Arab Emirates">United Arab Emirates</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Switzerland">Switzerland</option>
+                  <option value="Australia">Australia</option>
+                  <option value="South Africa">South Africa</option>
+                  <option value="Ghana">Ghana</option>
+                  <option value="Kenya">Kenya</option>
+                  <option value="India">India</option>
+                  <option value="Brazil">Brazil</option>
+                  <option value="Other">Other / International</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bank_name">Bank / Financial Institution Name *</label>
+                <input type="text" id="bank_name" class="input" placeholder="e.g. JPMorgan Chase, Barclays, BNP Paribas, GTBank" required>
+              </div>
+              <div class="form-group">
+                <label for="account_number">Account Number / IBAN *</label>
+                <input type="text" id="account_number" class="input" placeholder="Account Number or IBAN" required>
+              </div>
+              <div class="form-group">
+                <label for="swift_code">SWIFT / BIC / Routing Code (Optional for domestic)</label>
+                <input type="text" id="swift_code" class="input" placeholder="e.g. CHASUS33, BARCGB22, or 9-digit routing">
+              </div>
+              <div class="form-group">
+                <label for="account_name">Account Beneficiary Full Name *</label>
+                <input type="text" id="account_name" class="input" placeholder="Legal name matching account" required>
+              </div>
+            </div>
+
+            <!-- Dynamic Crypto Fields -->
+            <div id="crypto-details-fields" class="hidden">
+              <div class="form-group">
+                <label for="wallet_address">Destination Wallet Address *</label>
+                <input type="text" id="wallet_address" class="input" placeholder="Paste your USDT / Crypto wallet address">
+              </div>
+              <div class="form-group">
+                <label for="crypto_network">Network Memo / Tag / Note (Optional)</label>
+                <input type="text" id="crypto_network" class="input" placeholder="e.g. TRC20, ERC20, Native SegWit">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:1.5rem;">
+              <i data-lucide="arrow-up-circle"></i>
+              Request Payout
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <a href="/dashboard.html" class="mobile-nav-item">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/deposit.html" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposit</span>
+      </a>
+      <a href="/withdraw.html" class="mobile-nav-item active">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="/profile.html" class="mobile-nav-item">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/withdraw.js"></script>
+</body>
+</html>
+

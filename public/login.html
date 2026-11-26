@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign In — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="Sign in to NexaYield Institutional Portal. Access your portfolio, compounding yield logs, and liquidation controls.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      position: relative;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(0, 229, 200, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 1;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-top: 0.75rem;
+    }
+    .auth-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .auth-alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--r-sm);
+      background: rgba(255, 95, 126, 0.15);
+      border: 1px solid rgba(255, 95, 126, 0.3);
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .demo-creds {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: var(--surface2);
+      border-radius: var(--r-md);
+      border: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="auth-card card-accent-top">
+    <div class="auth-header">
+      <a href="/" class="nav-brand" style="justify-content: center;">
+        <i data-lucide="zap" class="text-accent" style="width:26px;height:26px;"></i>
+        <span>Nexa<span class="brand-badge">Yield</span></span>
+      </a>
+      <h1 class="auth-title">Investor Portal Sign-In</h1>
+      <p class="auth-sub">Access your private compounding portfolio &amp; liquidity analytics</p>
+    </div>
+
+    <div id="auth-error" class="auth-alert hidden"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-group">
+          <span class="input-icon"><i data-lucide="mail"></i></span>
+          <input type="email" id="email" class="input" placeholder="name@example.com" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label for="password">Password</label>
+          <a href="#" id="btn-forgot-pwd" style="font-size:0.8rem; color:var(--accent);">Forgot?</a>
+        </div>
+        <div class="input-group">
+          <span class="input-icon"><i data-lucide="key"></i></span>
+          <input type="password" id="password" class="input" placeholder="••••••••••••" required autocomplete="current-password">
+          <button type="button" class="input-action toggle-password" data-target="password" aria-label="Toggle password">
+            <i data-lucide="eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <label class="toggle-wrap" style="font-size:0.85rem;">
+          <input type="checkbox" id="remember_me">
+          <span style="color:var(--muted);">Remember me (30 days)</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full">
+        <i data-lucide="log-in"></i>
+        Sign In
+      </button>
+    </form>
+
+    <div class="auth-footer" style="margin-top:1.5rem;">
+      Need an account? <a href="/register.html" style="font-weight:600;">Provisioning Info (Registration Under Maintenance)</a>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.getElementById('btn-forgot-pwd')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        showToast('Please enter your email address first', 'error');
+        return;
+      }
+      fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      }).then(r => r.json()).then(d => {
+        showToast(d.message || 'Password reset email sent!', 'info');
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Deposit Funds — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="Fund your institutional account using Apple Card, Bitcoin (BTC), Crypto, connected cards, or global wire transfers.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <style>
+    .payment-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .method-radio {
+      display: none;
+    }
+    .method-card {
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      border-radius: var(--r-md);
+      padding: 1.25rem 1rem;
+      cursor: pointer;
+      transition: all var(--ease);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      height: 100%;
+      position: relative;
+    }
+    .method-card:hover {
+      border-color: #555555;
+      background: #181818;
+    }
+    .method-radio:checked + .method-card {
+      border-color: #FFFFFF;
+      background: #1A1A1A;
+      box-shadow: 0 0 0 1px #FFFFFF, 0 8px 24px rgba(255, 255, 255, 0.08);
+    }
+    .method-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .method-icon-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+    }
+    .preset-chips {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    /* Channel Dynamic Panels */
+    .channel-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      animation: fadeIn 0.25s ease;
+    }
+    .channel-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Apple Card Titanium Aesthetic */
+    .apple-card-visual {
+      background: linear-gradient(135deg, #2a2a2a 0%, #1e1e1e 50%, #121212 100%);
+      border: 1px solid #444444;
+      border-radius: 16px;
+      padding: 1.75rem;
+      color: #FFFFFF;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      max-width: 440px;
+      margin: 0 auto 1.5rem;
+      overflow: hidden;
+    }
+    .apple-card-visual::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .apple-card-chip {
+      width: 42px;
+      height: 32px;
+      background: linear-gradient(135deg, #d4d4d4 0%, #8c8c8c 100%);
+      border-radius: 5px;
+      border: 1px solid #777;
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    .apple-card-logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .apple-card-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 1.5rem;
+      color: #E5E5E5;
+    }
+    .apple-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #A3A3A3;
+    }
+    .btn-apple-pay {
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid #333333;
+      border-radius: var(--r-md);
+      padding: 0.95rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      width: 100%;
+      transition: all var(--ease);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .btn-apple-pay:hover {
+      background: #111111;
+      border-color: #666666;
+      box-shadow: 0 6px 20px rgba(255,255,255,0.1);
+    }
+
+    /* Bitcoin / Crypto QR Display */
+    .crypto-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .qr-wrap {
+      background: #FFFFFF;
+      padding: 0.85rem;
+      border-radius: 12px;
+      display: inline-block;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .crypto-addr-pill {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 0.75rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      word-break: break-all;
+      gap: 0.5rem;
+    }
+
+    /* Connect Card Live Preview */
+    .interactive-card-visual {
+      background: linear-gradient(135deg, #111111 0%, #1e1e1e 60%, #0a0a0a 100%);
+      border: 1px solid #333333;
+      border-radius: 16px;
+      padding: 1.5rem;
+      color: #FFFFFF;
+      max-width: 420px;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      position: relative;
+    }
+    .card-brand-badge {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    /* Crypto Tabs */
+    .crypto-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .crypto-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all var(--ease);
+    }
+    .crypto-tab-btn.active {
+      background: var(--surface2);
+      border-color: var(--border);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="nav-brand">
+          <i data-lucide="zap" class="text-accent" style="width:24px;height:24px;"></i>
+          <span>Nexa<span class="brand-badge">Yield</span></span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="/deposit.html" class="sidebar-link active">
+          <i data-lucide="arrow-down-circle"></i>
+          <span>Deposit</span>
+        </a>
+        <a href="/withdraw.html" class="sidebar-link">
+          <i data-lucide="arrow-up-circle"></i>
+          <span>Withdraw</span>
+        </a>
+        <a href="/referrals.html" class="sidebar-link">
+          <i data-lucide="users"></i>
+          <span>Referrals</span>
+        </a>
+        <a href="/transactions.html" class="sidebar-link">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="/profile.html" class="sidebar-link">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <div class="user-meta">
+            <span class="name user-display-name">Investor</span>
+            <span class="role user-display-email">investor@nexayield.com</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-full btn-logout" style="justify-content:flex-start; margin-top:0.25rem;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div style="font-weight:600; font-size:1.1rem;" class="font-display">Fund Account</div>
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+      </header>
+
+      <div class="app-content" style="max-width: 920px;">
+        <div class="card card-accent-top">
+          <div class="card-header" style="margin-bottom:1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:0.25rem;">Deposit Liquidity</h2>
+                <p style="color:var(--muted); font-size:0.92rem;">Select your preferred payment gateway: Apple Card, Bitcoin (BTC), Tether USDT, or Connect Card.</p>
+              </div>
+              <span class="badge badge-accent">Instant Settlement</span>
+            </div>
+          </div>
+
+          <!-- Deposit Amount Section First -->
+          <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-md); padding:1.25rem; margin-bottom:1.5rem;">
+            <div class="form-group" style="margin-bottom:0.5rem;">
+              <label for="deposit-amount" style="font-weight:700; color:#FFFFFF; font-size:0.95rem;">Enter Deposit Amount (USD)</label>
+              <div class="input-group">
+                <span class="input-icon"><i data-lucide="dollar-sign"></i></span>
+                <input type="number" id="deposit-amount" class="input" placeholder="e.g. 1000" min="10" step="any" value="500" required style="font-size:1.2rem; font-weight:700;">
+              </div>
+              <div class="preset-chips">
+                <button type="button" class="btn btn-outline btn-sm preset-btn" data-amount="100">+$100</button>
+                <button type="button" class="btn btn-outline btn-sm preset-btn" data-amount="500">+$500</button>
+                <button type="button" class="btn btn-outline btn-sm preset-btn" data-amount="1000">+$1,000</button>
+                <button type="button" class="btn btn-outline btn-sm preset-btn" data-amount="2500">+$2,500</button>
+                <button type="button" class="btn btn-outline btn-sm preset-btn" data-amount="5000">+$5,000</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Channel Selection Grid -->
+          <label style="font-size:0.88rem; font-weight:700; margin-bottom:0.75rem; display:block; color:#FFFFFF;">Select Funding Channel</label>
+          <div class="payment-methods-grid">
+            <!-- 1. Apple Card / Apple Pay -->
+            <label>
+              <input type="radio" name="payment_method" value="apple_card" class="method-radio" checked>
+              <div class="method-card">
+                <div class="method-header">
+                  <div class="method-icon-title">
+                    <span style="font-size:1.2rem;"></span>
+                    <span>Apple Card</span>
+                  </div>
+                  <span class="badge badge-accent">1-Touch</span>
+                </div>
+                <span style="font-size:0.78rem; color:var(--muted);">Apple Card Titanium &amp; 1-Tap Touch ID / Face ID</span>
+              </div>
+            </label>
+
+            <!-- 2. Bitcoin (BTC) -->
+            <label>
+              <input type="radio" name="payment_method" value="btc" class="method-radio">
+              <div class="method-card">
+                <div class="method-header">
+                  <div class="method-icon-title">
+                    <i data-lucide="bitcoin" style="color:#FFFFFF; width:18px; height:18px;"></i>
+                    <span>Bitcoin (BTC)</span>
+                  </div>
+                  <span class="badge badge-success">On-Chain</span>
+                </div>
+                <span style="font-size:0.78rem; color:var(--muted);">Native SegWit &amp; Taproot automated verification</span>
+              </div>
+            </label>
+
+            <!-- 3. Crypto / USDT -->
+            <label>
+              <input type="radio" name="payment_method" value="crypto" class="method-radio">
+              <div class="method-card">
+                <div class="method-header">
+                  <div class="method-icon-title">
+                    <i data-lucide="shield-check" style="color:#FFFFFF; width:18px; height:18px;"></i>
+                    <span>Crypto / USDT</span>
+                  </div>
+                  <span class="badge badge-accent">TRC20 / ERC20</span>
+                </div>
+                <span style="font-size:0.78rem; color:var(--muted);">Tether (TRC20 zero gas fee), ERC20, and ETH</span>
+              </div>
+            </label>
+
+            <!-- 4. Connect Card -->
+            <label>
+              <input type="radio" name="payment_method" value="connect_card" class="method-radio">
+              <div class="method-card">
+                <div class="method-header">
+                  <div class="method-icon-title">
+                    <i data-lucide="credit-card" style="color:#FFFFFF; width:18px; height:18px;"></i>
+                    <span>Connect Card</span>
+                  </div>
+                  <span class="badge badge-accent">Visa / MC</span>
+                </div>
+                <span style="font-size:0.78rem; color:var(--muted);">Connect Credit/Debit Card with 3D-Secure 2.0</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- ══════════════════════════════════════════════
+               PANEL 1: APPLE CARD / APPLE PAY
+               ══════════════════════════════════════════════ -->
+          <div id="panel-apple_card" class="channel-panel active">
+            <div class="apple-card-visual">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <div class="apple-card-logo">
+                  <span></span>
+                  <span>Card</span>
+                </div>
+                <div class="apple-card-chip"></div>
+              </div>
+              <div class="apple-card-number" id="apple-card-display-num">•••• •••• •••• 8820</div>
+              <div class="apple-card-footer">
+                <div>
+                  <div style="font-size:0.68rem; color:#888;">CARDMEMBER</div>
+                  <div id="apple-card-holder-name" style="font-weight:700; color:#FFFFFF; margin-top:2px;">INVESTOR</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.68rem; color:#888;">CASHBACK</div>
+                  <div style="font-weight:700; color:#30D158; margin-top:2px;">3% Daily Cash</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:0.75rem; max-width:440px; margin:0 auto;">
+              <button type="button" class="btn-apple-pay" id="btn-pay-apple-pay">
+                <span>Pay</span>
+                <span style="font-size:0.95rem; font-weight:600; color:#CCCCCC;">•</span>
+                <span id="apple-pay-amount-label">Pay $500.00</span>
+              </button>
+
+              <button type="button" class="btn btn-outline btn-md btn-full" id="btn-toggle-apple-card-form">
+                <i data-lucide="credit-card"></i>
+                <span>Use Apple Card Virtual Number</span>
+              </button>
+            </div>
+
+            <!-- Optional Apple Card Virtual Form -->
+            <form id="apple-card-manual-form" style="display:none; margin-top:1.25rem; border-top:1px solid var(--border); padding-top:1.25rem;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-group" style="grid-column: span 2;">
+                  <label for="apple-card-number-input">Apple Card Virtual Number (16 Digits)</label>
+                  <input type="text" id="apple-card-number-input" class="input" placeholder="4111 2222 3333 4444" maxlength="19" required>
+                </div>
+                <div class="form-group">
+                  <label for="apple-card-exp">Expiry (MM/YY)</label>
+                  <input type="text" id="apple-card-exp" class="input" placeholder="MM/YY" maxlength="5" required>
+                </div>
+                <div class="form-group">
+                  <label for="apple-card-cvv">Security Code (CVV)</label>
+                  <input type="password" id="apple-card-cvv" class="input" placeholder="•••" maxlength="4" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-md btn-full" style="margin-top:1rem;">
+                <i data-lucide="check-circle"></i>
+                <span>Authorize with Apple Card</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ══════════════════════════════════════════════
+               PANEL 2: BITCOIN (BTC)
+               ══════════════════════════════════════════════ -->
+          <div id="panel-btc" class="channel-panel">
+            <div class="crypto-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <div style="width:34px; height:34px; border-radius:50%; background:#F7931A; display:flex; align-items:center; justify-content:center; color:#000; font-weight:800; font-size:1.1rem;">₿</div>
+                  <div>
+                    <div style="font-weight:700; color:#FFFFFF;">Bitcoin Mainnet Transfer</div>
+                    <div style="font-size:0.75rem; color:var(--muted);">Native SegWit • 1 Network Confirmation</div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.78rem; color:var(--muted);">Estimated BTC:</div>
+                  <div id="btc-calc-amount" style="font-family:'JetBrains Mono', monospace; font-size:1.1rem; font-weight:700; color:#FFFFFF;">0.00525210 BTC</div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+                <div class="qr-wrap">
+                  <!-- Dedicated High Resolution BTC SVG QR Code -->
+                  <svg id="btc-qr-svg" width="130" height="130" viewBox="0 0 100 100" style="display:block;">
+                    <rect width="100" height="100" fill="#FFFFFF"/>
+                    <!-- QR Finder patterns -->
+                    <rect x="5" y="5" width="28" height="28" fill="#000000"/>
+                    <rect x="9" y="9" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="13" y="13" width="12" height="12" fill="#000000"/>
+                    <rect x="67" y="5" width="28" height="28" fill="#000000"/>
+                    <rect x="71" y="9" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="75" y="13" width="12" height="12" fill="#000000"/>
+                    <rect x="5" y="67" width="28" height="28" fill="#000000"/>
+                    <rect x="9" y="71" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="13" y="75" width="12" height="12" fill="#000000"/>
+                    <!-- Data points -->
+                    <rect x="40" y="8" width="6" height="6" fill="#000"/>
+                    <rect x="52" y="8" width="6" height="6" fill="#000"/>
+                    <rect x="40" y="20" width="6" height="6" fill="#000"/>
+                    <rect x="50" y="24" width="8" height="8" fill="#000"/>
+                    <rect x="8" y="42" width="6" height="6" fill="#000"/>
+                    <rect x="22" y="45" width="8" height="8" fill="#000"/>
+                    <rect x="38" y="38" width="24" height="24" fill="#000"/>
+                    <rect x="44" y="44" width="12" height="12" fill="#FFF"/>
+                    <rect x="47" y="47" width="6" height="6" fill="#F7931A"/>
+                    <rect x="68" y="42" width="8" height="8" fill="#000"/>
+                    <rect x="82" y="42" width="6" height="6" fill="#000"/>
+                    <rect x="42" y="68" width="8" height="8" fill="#000"/>
+                    <rect x="56" y="72" width="8" height="8" fill="#000"/>
+                    <rect x="72" y="68" width="6" height="6" fill="#000"/>
+                    <rect x="84" y="74" width="8" height="8" fill="#000"/>
+                  </svg>
+                </div>
+                <div style="flex:1; min-width:240px;">
+                  <label style="font-size:0.78rem; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:0.4rem; display:block;">Deposit Address (Bitcoin SegWit)</label>
+                  <div class="crypto-addr-pill">
+                    <span id="btc-address-val">bc1q9v8rnw7zcx39m4k9l5p8q2e3r4t5y6u7i8o9p</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-btc" style="padding:0.25rem 0.5rem; color:#FFFFFF;" title="Copy BTC Address">
+                      <i data-lucide="copy"></i>
+                    </button>
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--muted); margin-top:0.4rem;">
+                    Send exactly the equivalent BTC amount or more. Balance credits automatically upon 1 network confirmation.
+                  </div>
+                </div>
+              </div>
+
+              <!-- TXID Submission -->
+              <div class="form-group" style="margin-top:1rem;">
+                <label for="btc-txid-input" style="font-size:0.85rem; font-weight:600; color:#FFFFFF;">Transaction Hash / TXID (optional for instant auto-sync):</label>
+                <input type="text" id="btc-txid-input" class="input" placeholder="e.g. 7c34b12dfa891e4d02...">
+              </div>
+
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="btn-confirm-btc">
+                <i data-lucide="check-circle"></i>
+                <span>I Have Sent Bitcoin — Verify Transfer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════════════
+               PANEL 3: CRYPTO (USDT / ETH)
+               ══════════════════════════════════════════════ -->
+          <div id="panel-crypto" class="channel-panel">
+            <div class="crypto-tabs">
+              <button type="button" class="crypto-tab-btn active" data-network="trc20">USDT (TRC-20 Tron)</button>
+              <button type="button" class="crypto-tab-btn" data-network="erc20">USDT (ERC-20)</button>
+              <button type="button" class="crypto-tab-btn" data-network="eth">Ethereum (ETH)</button>
+            </div>
+
+            <div class="crypto-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <div style="font-weight:700; color:#FFFFFF;" id="crypto-net-title">Tether USDT (TRC-20)</div>
+                  <div style="font-size:0.75rem; color:#30D158;" id="crypto-net-sub">Zero network fees • Instant Settlement</div>
+                </div>
+                <span class="badge badge-accent" id="crypto-net-badge">TRON NETWORK</span>
+              </div>
+
+              <div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+                <div class="qr-wrap">
+                  <svg width="130" height="130" viewBox="0 0 100 100" style="display:block;">
+                    <rect width="100" height="100" fill="#FFFFFF"/>
+                    <rect x="5" y="5" width="28" height="28" fill="#000000"/>
+                    <rect x="9" y="9" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="13" y="13" width="12" height="12" fill="#000000"/>
+                    <rect x="67" y="5" width="28" height="28" fill="#000000"/>
+                    <rect x="71" y="9" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="75" y="13" width="12" height="12" fill="#000000"/>
+                    <rect x="5" y="67" width="28" height="28" fill="#000000"/>
+                    <rect x="9" y="71" width="20" height="20" fill="#FFFFFF"/>
+                    <rect x="13" y="75" width="12" height="12" fill="#000000"/>
+                    <rect x="42" y="12" width="6" height="6" fill="#000"/>
+                    <rect x="52" y="16" width="8" height="8" fill="#000"/>
+                    <rect x="14" y="44" width="8" height="8" fill="#000"/>
+                    <rect x="40" y="40" width="20" height="20" fill="#000"/>
+                    <rect x="45" y="45" width="10" height="10" fill="#26A17B"/>
+                    <rect x="70" y="45" width="8" height="8" fill="#000"/>
+                    <rect x="44" y="74" width="8" height="8" fill="#000"/>
+                    <rect x="74" y="72" width="8" height="8" fill="#000"/>
+                  </svg>
+                </div>
+                <div style="flex:1; min-width:240px;">
+                  <label style="font-size:0.78rem; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:0.4rem; display:block;">Deposit Address</label>
+                  <div class="crypto-addr-pill">
+                    <span id="crypto-address-val">TYDzsYUEpvnYmQk4zGP9sWWcTEd36dAtW6</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-crypto" style="padding:0.25rem 0.5rem; color:#FFFFFF;" title="Copy Address">
+                      <i data-lucide="copy"></i>
+                    </button>
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--muted); margin-top:0.4rem;">
+                    Send Tether USDT to this address. Funds credit immediately upon ledger confirmation.
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top:1rem;">
+                <label for="crypto-txid-input" style="font-size:0.85rem; font-weight:600; color:#FFFFFF;">Transaction ID / Blockchain Hash:</label>
+                <input type="text" id="crypto-txid-input" class="input" placeholder="e.g. 0x4f8e9a2b1c...">
+              </div>
+
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="btn-confirm-crypto">
+                <i data-lucide="check-circle"></i>
+                <span>I Have Sent USDT — Verify Deposit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════════════
+               PANEL 4: CONNECT CARD
+               ══════════════════════════════════════════════ -->
+          <div id="panel-connect_card" class="channel-panel">
+            <!-- Interactive Live Card Visual -->
+            <div class="interactive-card-visual">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <div class="apple-card-chip"></div>
+                <div class="card-brand-badge" id="card-preview-brand">VISA</div>
+              </div>
+              <div style="font-family:'JetBrains Mono', monospace; font-size:1.2rem; letter-spacing:0.12em; margin-bottom:1.25rem; color:#FFFFFF;" id="card-preview-number">
+                •••• •••• •••• ••••
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div>
+                  <div style="font-size:0.65rem; color:#888; text-transform:uppercase;">CARDHOLDER NAME</div>
+                  <div id="card-preview-holder" style="font-weight:700; font-size:0.88rem; text-transform:uppercase; margin-top:2px;">INVESTOR NAME</div>
+                </div>
+                <div>
+                  <div style="font-size:0.65rem; color:#888; text-transform:uppercase;">EXPIRES</div>
+                  <div id="card-preview-exp" style="font-family:'JetBrains Mono', monospace; font-weight:700; font-size:0.88rem; margin-top:2px;">MM/YY</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Input Form -->
+            <form id="connect-card-form">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-group" style="grid-column: span 2;">
+                  <label for="card-num-input">Card Number *</label>
+                  <div class="input-group">
+                    <span class="input-icon"><i data-lucide="credit-card"></i></span>
+                    <input type="text" id="card-num-input" class="input" placeholder="4000 1234 5678 9010" maxlength="19" required>
+                  </div>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                  <label for="card-holder-input">Cardholder Full Name *</label>
+                  <input type="text" id="card-holder-input" class="input" placeholder="e.g. Alexander Vance" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="card-exp-input">Expiration Date (MM/YY) *</label>
+                  <input type="text" id="card-exp-input" class="input" placeholder="MM/YY" maxlength="5" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="card-cvv-input">Security Code (CVV/CVC) *</label>
+                  <input type="password" id="card-cvv-input" class="input" placeholder="•••" maxlength="4" required>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                  <label for="card-zip-input">Billing Postal / ZIP Code</label>
+                  <input type="text" id="card-zip-input" class="input" placeholder="e.g. 10001 or SW1A 1AA">
+                </div>
+              </div>
+
+              <div style="margin:1rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <input type="checkbox" id="card-save-checkbox" checked style="width:16px; height:16px; accent-color:#FFFFFF;">
+                <label for="card-save-checkbox" style="font-size:0.82rem; color:var(--muted); cursor:pointer;">
+                  Connect and securely remember this card for 1-Click Institutional Deployments (256-bit AES encryption)
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-submit-connect-card">
+                <i data-lucide="lock"></i>
+                <span id="btn-card-submit-label">Connect Card &amp; Pay $500.00</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Summary Box -->
+          <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-md); padding:1.25rem; margin:1.5rem 0;">
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--muted); margin-bottom:0.5rem;">
+              <span>Selected Amount:</span>
+              <span id="summary-amount" style="font-weight:600; color:var(--fg);">$500.00</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--muted); margin-bottom:0.5rem;">
+              <span>Funding Gateway Processing Fee:</span>
+              <span id="summary-fee" style="font-weight:600; color:var(--success);">$0.00 (0% Fee Active)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; border-top:1px solid var(--border); padding-top:0.75rem; margin-top:0.5rem;">
+              <span>Total Credited to Balance:</span>
+              <span id="summary-total" style="color:var(--accent);">$500.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <a href="/dashboard.html" class="mobile-nav-item">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/deposit.html" class="mobile-nav-item active">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposit</span>
+      </a>
+      <a href="/withdraw.html" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="/profile.html" class="mobile-nav-item">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/deposit.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Registration Under Maintenance — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="NexaYield institutional account provisioning notice. New investor accounts are provisioned directly by Platform Administration.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts: Syne + DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script>
+  <script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.25rem;
+      position: relative;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255, 255, 255, 0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2.75rem 2.25rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .auth-header {
+      margin-bottom: 2rem;
+    }
+    .maint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 214, 10, 0.12);
+      border: 1px solid rgba(255, 214, 10, 0.35);
+      color: #FFD60A;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.4rem 0.95rem;
+      border-radius: var(--r-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+    .maint-badge svg, .maint-badge i {
+      width: 15px;
+      height: 15px;
+    }
+    .auth-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-top: 0.5rem;
+      line-height: 1.2;
+    }
+    .auth-sub {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      line-height: 1.6;
+    }
+    .notice-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.5rem;
+      margin-block: 1.75rem;
+      text-align: left;
+    }
+    .notice-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 0.75rem;
+    }
+    .notice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+      line-height: 1.5;
+    }
+    .notice-item:last-child {
+      margin-bottom: 0;
+    }
+    .notice-item svg, .notice-item i {
+      color: #FFFFFF;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .auth-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .support-note {
+      font-size: 0.8rem;
+      color: var(--dim);
+      margin-top: 1.75rem;
+      line-height: 1.5;
+    }
+    .support-note a {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+    .support-note a:hover {
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="auth-card card-accent-top">
+    <div class="auth-header">
+      <a href="/" class="nav-brand" style="justify-content: center; margin-bottom: 1.25rem;">
+        <i data-lucide="zap" class="text-accent" style="width:26px;height:26px;"></i>
+        <span>Nexa<span class="brand-badge">Yield</span></span>
+      </a>
+
+      <div class="maint-badge">
+        <i data-lucide="alert-triangle"></i>
+        <span>System Maintenance Active</span>
+      </div>
+
+      <h1 class="auth-title">Registration Under Maintenance</h1>
+      <p class="auth-sub">
+        Direct public self-registration is temporarily suspended while system maintenance and protocol upgrades are in progress.
+      </p>
+    </div>
+
+    <div class="notice-box">
+      <div class="notice-header">
+        <i data-lucide="shield-check"></i>
+        <span>Administrative Account Provisioning</span>
+      </div>
+      <div class="notice-item">
+        <i data-lucide="check"></i>
+        <span>New investor portfolios are now registered and activated directly by authorized <strong>Platform Administrators</strong>.</span>
+      </div>
+      <div class="notice-item">
+        <i data-lucide="check"></i>
+        <span>Existing registered members can sign in normally without any interruption to active cycles or withdrawals.</span>
+      </div>
+      <div class="notice-item">
+        <i data-lucide="check"></i>
+        <span>If you require a new account, reach out to your account executive or email administrative support.</span>
+      </div>
+    </div>
+
+    <div class="auth-actions">
+      <a href="/login.html" class="btn btn-primary btn-lg btn-full">
+        <i data-lucide="log-in"></i>
+        Sign In to Existing Account
+      </a>
+      <a href="mailto:admin@nexayield.com?subject=Investor%20Account%20Provisioning%20Request" class="btn btn-outline btn-md btn-full">
+        <i data-lucide="mail"></i>
+        Contact Platform Administration
+      </a>
+      <a href="/" class="btn btn-ghost btn-sm" style="color:var(--muted); justify-content:center; margin-top:0.25rem;">
+        <i data-lucide="arrow-left"></i>
+        Back to Home Overview
+      </a>
+    </div>
+
+    <div class="support-note">
+      Institutional liaison: <strong>admin@nexayield.com</strong><br>
+      System status: <strong>Protocol v2.4 · Internal Engine Active</strong>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

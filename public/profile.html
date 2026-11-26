@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Security & Profile — NexaYield</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Metadata -->
+  <meta name="description" content="Manage your account profile, international credentials, security authentications, and password.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="/js/lucide.min.js"></script><script>if(!window.lucide)document.write('<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"><\/script>')</script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+</head>
+<body>
+  <!-- HIGH-TECH MONOCHROME PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-core">
+      <div class="preloader-spinner-wrap">
+        <div class="preloader-ring"></div>
+        <div class="preloader-pulse"></div>
+        <i data-lucide="zap" class="preloader-icon"></i>
+      </div>
+      <div class="preloader-brand">Nexa<span style="color:#A3A3A3;">Yield</span></div>
+      <div class="preloader-progress-track">
+        <div class="preloader-progress-bar"></div>
+      </div>
+      <div class="preloader-status">Initializing Institutional Protocol...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="nav-brand">
+          <i data-lucide="zap" class="text-accent" style="width:24px;height:24px;"></i>
+          <span>Nexa<span class="brand-badge">Yield</span></span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="/deposit.html" class="sidebar-link">
+          <i data-lucide="arrow-down-circle"></i>
+          <span>Deposit</span>
+        </a>
+        <a href="/withdraw.html" class="sidebar-link">
+          <i data-lucide="arrow-up-circle"></i>
+          <span>Withdraw</span>
+        </a>
+        <a href="/referrals.html" class="sidebar-link">
+          <i data-lucide="users"></i>
+          <span>Referrals</span>
+        </a>
+        <a href="/transactions.html" class="sidebar-link">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="/profile.html" class="sidebar-link active">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <div class="user-meta">
+            <span class="name user-display-name">Investor</span>
+            <span class="role user-display-email">investor@nexayield.com</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-full btn-logout" style="justify-content:flex-start; margin-top:0.25rem;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div style="font-weight:600; font-size:1.1rem;" class="font-display">Investor Settings</div>
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+      </header>
+
+      <div class="app-content" style="max-width: 800px;">
+        <div class="card card-accent-top" style="margin-bottom:2rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.5rem;">
+            <div>
+              <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:0.25rem;">Account Credentials</h2>
+              <p style="color:var(--muted); font-size:0.88rem;">Manage personal details and biometric KYC tier</p>
+            </div>
+            <span id="prof-kyc-badge" class="badge badge-success">Verified</span>
+          </div>
+
+          <form id="profile-form">
+            <div class="form-group">
+              <label for="prof-name">Full Name</label>
+              <input type="text" id="prof-name" class="input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-email">Email (Immutable)</label>
+              <input type="email" id="prof-email" class="input" readonly style="opacity:0.6; cursor:not-allowed;">
+            </div>
+
+            <div class="form-group">
+              <label for="prof-phone">Phone Number (with Country Code)</label>
+              <input type="tel" id="prof-phone" class="input" placeholder="e.g. +1 555 123 4567 or +44 7911 123456">
+            </div>
+
+            <div class="form-group">
+              <label for="prof-country">Country of Residence</label>
+              <input type="text" id="prof-country" class="input" placeholder="e.g. United States, United Kingdom, Nigeria, Germany, UAE">
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:1.8rem 0;">
+
+            <h3 style="font-size:1.1rem; margin-bottom:1rem;">Change Password</h3>
+
+            <div class="form-group">
+              <label for="prof-curr-pwd">Current Password</label>
+              <input type="password" id="prof-curr-pwd" class="input" placeholder="••••••••••••">
+            </div>
+
+            <div class="form-group">
+              <label for="prof-new-pwd">New Password</label>
+              <input type="password" id="prof-new-pwd" class="input" placeholder="Minimum 8 characters">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-md" style="margin-top:1rem;">
+              <i data-lucide="save"></i> Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <a href="/dashboard.html" class="mobile-nav-item">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/deposit.html" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposit</span>
+      </a>
+      <a href="/withdraw.html" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="/profile.html" class="mobile-nav-item active">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await apiFetch('/api/user/me');
+        if (res.ok) {
+          const user = (await res.json()).data.user;
+          document.getElementById('prof-name').value = user.full_name || '';
+          document.getElementById('prof-email').value = user.email || '';
+          document.getElementById('prof-phone').value = user.phone || '';
+          document.getElementById('prof-country').value = user.country || 'Nigeria';
+
+          const kycBadge = document.getElementById('prof-kyc-badge');
+          if (kycBadge) {
+            kycBadge.className = `badge badge-${user.kyc_status}`;
+            kycBadge.textContent = user.kyc_status.toUpperCase();
+          }
+        }
+      } catch (err) {}
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const full_name = document.getElementById('prof-name').value.trim();
+        const phone = document.getElementById('prof-phone').value.trim();
+        const country = document.getElementById('prof-country').value.trim();
+        const current_password = document.getElementById('prof-curr-pwd').value;
+        const new_password = document.getElementById('prof-new-pwd').value;
+
+        const payload = { full_name, phone, country };
+        if (new_password) {
+          payload.current_password = current_password;
+          payload.new_password = new_password;
+        }
+
+        try {
+          const res = await apiFetch('/api/user/profile', {
+            method: 'PATCH',
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Update failed');
+
+          showToast('Profile updated successfully!', 'success');
+          document.getElementById('prof-curr-pwd').value = '';
+          document.getElementById('prof-new-pwd').value = '';
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
