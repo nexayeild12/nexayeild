@@ -6,11 +6,23 @@
 let plansData = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // Check auth
+  // Check auth (strictly user portal)
   const token = localStorage.getItem('nexayield_token');
+  const userJson = localStorage.getItem('nexayield_user');
   if (!token) {
     window.location.href = '/login.html';
     return;
+  }
+  if (userJson) {
+    try {
+      const u = JSON.parse(userJson);
+      if (u.role === 'admin') {
+        localStorage.removeItem('nexayield_token');
+        localStorage.removeItem('nexayield_user');
+        window.location.href = '/login.html';
+        return;
+      }
+    } catch (_) {}
   }
 
   // Load Dashboard Data

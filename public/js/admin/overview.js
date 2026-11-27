@@ -4,8 +4,8 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
   // If running via local file: protocol or preview, auto-provision admin session
-  if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_user')) {
-    localStorage.setItem('nexayield_user', JSON.stringify({
+  if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_admin_user')) {
+    localStorage.setItem('nexayield_admin_user', JSON.stringify({
       id: 1,
       full_name: 'System Administrator',
       email: 'admin@nexayield.com',
@@ -13,24 +13,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     }));
   }
 
-  // Check admin role
-  const userJson = localStorage.getItem('nexayield_user');
-  if (!userJson) {
-    if (window.location.protocol !== 'file:') {
-      window.location.href = '/admin/login.html';
-      return;
-    }
-  } else {
+  // Enforce isolated admin session
+  const adminToken = localStorage.getItem('nexayield_admin_token');
+  const userJson = localStorage.getItem('nexayield_admin_user');
+  if ((!adminToken || !userJson) && window.location.protocol !== 'file:') {
+    window.location.href = '/admin/login.html';
+    return;
+  }
+  if (userJson) {
     try {
       const user = JSON.parse(userJson);
-      if (user.role !== 'admin') {
-        showToast('Unauthorized: Administrative clearance required', 'error');
-        if (window.location.protocol !== 'file:') {
-          window.location.href = '/dashboard.html';
-          return;
-        }
+      if (user.role !== 'admin' && window.location.protocol !== 'file:') {
+        localStorage.removeItem('nexayield_admin_token');
+        localStorage.removeItem('nexayield_admin_user');
+        window.location.href = '/admin/login.html';
+        return;
       }
-    } catch (_) {}
+    } catch (_) {
+      if (window.location.protocol !== 'file:') {
+        window.location.href = '/admin/login.html';
+        return;
+      }
+    }
   }
 
   await loadAdminStats();

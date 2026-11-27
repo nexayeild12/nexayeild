@@ -174,17 +174,17 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(data.message || 'Invalid email or password');
         }
 
+        if (data.data?.user?.role === 'admin') {
+          throw new Error('Administrators must sign in through the Admin Portal.');
+        }
+
         localStorage.setItem('nexayield_token', data.data.accessToken);
         localStorage.setItem('nexayield_user', JSON.stringify(data.data.user));
 
         showToast('Login successful! Redirecting...', 'success');
 
         setTimeout(() => {
-          if (data.data.user.role === 'admin') {
-            window.location.href = '/admin/index.html';
-          } else {
-            window.location.href = '/dashboard.html';
-          }
+          window.location.href = '/dashboard.html';
         }, 800);
       } catch (err) {
         if (errorAlert) {

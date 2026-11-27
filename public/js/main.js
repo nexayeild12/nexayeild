@@ -129,9 +129,25 @@ function showToast(message, type = 'info') {
   }, 4000);
 }
 
+function isAdminPortal() {
+  const p = window.location.pathname;
+  return p.startsWith('/admin') || p.endsWith('/admin.html');
+}
+
+function getTokenKey() {
+  return isAdminPortal() ? 'nexayield_admin_token' : 'nexayield_token';
+}
+
+function getUserKey() {
+  return isAdminPortal() ? 'nexayield_admin_user' : 'nexayield_user';
+}
+
 // Global API Fetch helper with JWT Authorization and Refresh
 async function apiFetch(endpoint, options = {}) {
-  const token = localStorage.getItem('nexayield_token');
+  const adminMode = isAdminPortal();
+  const tokenKey = getTokenKey();
+  const userKey = getUserKey();
+  const token = localStorage.getItem(tokenKey);
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
@@ -141,9 +157,10 @@ async function apiFetch(endpoint, options = {}) {
   try {
     const res = await fetch(endpoint, { credentials: 'omit', ...options, headers });
     
-    // Auto-refresh token if 401 — use httpOnly cookie (server reads it automatically)
+    // Auto-refresh token if 401 — use portal-specific httpOnly cookie
     if (res.status === 401) {
-      const refreshRes = await fetch('/api/auth/refresh', {
+      const refreshUrl = adminMode ? '/api/auth/admin/refresh' : '/api/auth/refresh';
+      const refreshRes = await fetch(refreshUrl, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' }
@@ -151,18 +168,18 @@ async function apiFetch(endpoint, options = {}) {
       if (refreshRes.ok) {
         const refreshData = await refreshRes.json();
         if (refreshData.data?.accessToken) {
-          localStorage.setItem('nexayield_token', refreshData.data.accessToken);
+          localStorage.setItem(tokenKey, refreshData.data.accessToken);
           headers['Authorization'] = `Bearer ${refreshData.data.accessToken}`;
           return fetch(endpoint, { credentials: 'include', ...options, headers });
         }
       } else {
         // Logout if refresh fails on a protected page (but NOT on login/register pages)
         const p = window.location.pathname;
-        const isPublic = p.includes('login') || p.includes('register') || p === '/' || p.endsWith('index.html');
+        const isPublic = p.includes('login') || p.includes('register') || p === '/' || p === '/index.html';
         if (!isPublic) {
-          localStorage.removeItem('nexayield_token');
-          localStorage.removeItem('nexayield_user');
-          window.location.href = '/login.html';
+          localStorage.removeItem(tokenKey);
+          localStorage.removeItem(userKey);
+          window.location.href = adminMode ? '/admin/login.html' : '/login.html';
         }
       }
     }
@@ -176,14 +193,19 @@ async function apiFetch(endpoint, options = {}) {
 
 // Logout helper
 async function logoutUser() {
+  const adminMode = isAdminPortal();
   try {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch(adminMode ? '/api/auth/admin/logout' : '/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include'
+    });
   } catch (e) {}
-  const wasAdmin = window.location.pathname.includes('/admin');
-  localStorage.removeItem('nexayield_token');
-  localStorage.removeItem('nexayield_refresh');
-  localStorage.removeItem('nexayield_user');
-  window.location.href = wasAdmin ? '/admin/login.html' : '/login.html';
+  localStorage.removeItem(getTokenKey());
+  localStorage.removeItem(getUserKey());
+  if (!adminMode) {
+    localStorage.removeItem('nexayield_refresh');
+  }
+  window.location.href = adminMode ? '/admin/login.html' : '/login.html';
 }
 
 // Format numbers
@@ -248,25 +270,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Populate user badge in sidebar if logged in
-  const userJson = localStorage.getItem('nexayield_user');
+  const userJson = localStorage.getItem(getUserKey());
   if (userJson) {
     try {
       const user = JSON.parse(userJson);
       const nameEls = document.querySelectorAll('.user-display-name');
-      nameEls.forEach(el => el.textContent = user.full_name || 'Investor');
+      nameEls.forEach(el => el.textContent = user.full_name || (isAdminPortal() ? 'Administrator' : 'Investor'));
 
       const emailEls = document.querySelectorAll('.user-display-email');
       emailEls.forEach(el => el.textContent = user.email || '');
 
       const avatarEls = document.querySelectorAll('.user-avatar');
       avatarEls.forEach(el => {
-        el.textContent = (user.full_name || 'U').charAt(0).toUpperCase();
+        el.textContent = (user.full_name || (isAdminPortal() ? 'A' : 'U')).charAt(0).toUpperCase();
       });
 
-      // Show admin pill if user has admin role
+      // Keep admin-only links strictly separated from the user portal
       const adminLinks = document.querySelectorAll('.admin-only');
       adminLinks.forEach(link => {
-        if (user.role === 'admin') {
+        if (isAdminPortal() && user.role === 'admin') {
           link.classList.remove('hidden');
         } else {
           link.classList.add('hidden');

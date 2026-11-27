@@ -121,18 +121,18 @@
 
     <form id="admin-login-form">
       <div class="form-group" style="margin-bottom: 1.25rem;">
-        <label for="admin-email" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Administrative ID / Email</label>
+        <label for="admin-email" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Admin Email</label>
         <div class="input-group">
           <span class="input-icon"><i data-lucide="user-check"></i></span>
-          <input type="email" id="admin-email" class="input" placeholder="admin@nexayield.com" value="admin@nexayield.com" required autocomplete="username" style="background: #141414; color: #FFFFFF;">
+          <input type="email" id="admin-email" class="input" placeholder="admin@nexayield.com" required autocomplete="username" style="background: #141414; color: #FFFFFF;">
         </div>
       </div>
 
       <div class="form-group" style="margin-bottom: 1.5rem;">
-        <label for="admin-password" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Master Security Password</label>
+        <label for="admin-password" style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Password</label>
         <div class="input-group">
           <span class="input-icon"><i data-lucide="key"></i></span>
-          <input type="password" id="admin-password" class="input" placeholder="••••••••••••" value="AdminSecurePassword2026!" required autocomplete="current-password" style="background: #141414; color: #FFFFFF;">
+          <input type="password" id="admin-password" class="input" placeholder="Enter admin password" required autocomplete="current-password" style="background: #141414; color: #FFFFFF;">
           <button type="button" class="input-action toggle-password" data-target="admin-password" aria-label="Toggle password visibility">
             <i data-lucide="eye"></i>
           </button>
@@ -141,7 +141,7 @@
 
       <button type="submit" id="btn-admin-submit" class="btn btn-primary btn-lg btn-full" style="font-weight: 700; font-size: 0.95rem;">
         <i data-lucide="log-in"></i>
-        <span>Authenticate &amp; Enter Command Center</span>
+        <span>Sign In to Admin</span>
       </button>
     </form>
 
@@ -150,16 +150,25 @@
         <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
         <span>Return to Public Website</span>
       </a>
-      <span style="color: #444; margin: 0 0.5rem;">•</span>
-      <a href="/login.html" style="font-size: 0.82rem; color: var(--muted); text-decoration: none;">
-        <span>Investor Portal</span>
-      </a>
     </div>
   </div>
 
   <script src="/js/main.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // Redirect immediately if already signed in as admin
+      const existingToken = localStorage.getItem('nexayield_admin_token');
+      const existingUserJson = localStorage.getItem('nexayield_admin_user');
+      if (existingToken && existingUserJson) {
+        try {
+          const u = JSON.parse(existingUserJson);
+          if (u.role === 'admin') {
+            window.location.href = '/admin/index.html';
+            return;
+          }
+        } catch (_) {}
+      }
+
       // Password toggle
       document.querySelectorAll('.toggle-password').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -182,15 +191,16 @@
         e.preventDefault();
         errBox.classList.add('hidden');
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i data-lucide="refresh-cw" class="spin"></i> Authenticating Clearance…';
+        submitBtn.innerHTML = '<i data-lucide="refresh-cw" class="spin"></i> Signing in…';
         if (window.lucide) lucide.createIcons({ root: submitBtn });
 
         const email = document.getElementById('admin-email').value.trim();
         const password = document.getElementById('admin-password').value;
 
         try {
-          const res = await fetch('/api/auth/login', {
+          const res = await fetch('/api/auth/admin/login', {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password, remember_me: true })
           });
@@ -199,23 +209,20 @@
           if (!res.ok) throw new Error(data.message || 'Invalid administrative credentials');
 
           if (data.data?.user?.role !== 'admin') {
-            throw new Error('Access Denied: This account does not possess administrative privileges.');
+            throw new Error('Access Denied: Administrative privileges required.');
           }
 
-          // Save Admin Token & User
-          localStorage.setItem('nexayield_token', data.data.accessToken);
-          localStorage.setItem('nexayield_user', JSON.stringify(data.data.user));
+          // Save Admin Token & User in isolated admin keys
+          localStorage.setItem('nexayield_admin_token', data.data.accessToken);
+          localStorage.setItem('nexayield_admin_user', JSON.stringify(data.data.user));
 
-          showToast('Administrative authorization verified. Launching Command Center…', 'success');
-
-          setTimeout(() => {
-            window.location.href = '/admin/index.html';
-          }, 600);
+          showToast('Signed in to Admin Command Center', 'success');
+          window.location.href = '/admin/index.html';
         } catch (err) {
           errBox.textContent = err.message;
           errBox.classList.remove('hidden');
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i data-lucide="log-in"></i> <span>Authenticate &amp; Enter Command Center</span>';
+          submitBtn.innerHTML = '<i data-lucide="log-in"></i> <span>Sign In to Admin</span>';
           if (window.lucide) lucide.createIcons({ root: submitBtn });
         }
       });

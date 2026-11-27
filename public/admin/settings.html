@@ -1614,14 +1614,38 @@ EMAIL_FROM=onboarding@resend.dev</pre>
   <script src="../js/main.js"></script>
 
   <script>
-    if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_user')) {
-      localStorage.setItem('nexayield_user', JSON.stringify({
+    if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_admin_user')) {
+      localStorage.setItem('nexayield_admin_user', JSON.stringify({
         id: 1, full_name: 'System Administrator', email: 'admin@nexayield.com', role: 'admin'
       }));
     }
 
     // SMTP Status & Test Email Handler
     document.addEventListener('DOMContentLoaded', async () => {
+      // Enforce isolated admin clearance
+      const adminToken = localStorage.getItem('nexayield_admin_token');
+      const userJson = localStorage.getItem('nexayield_admin_user');
+      if ((!adminToken || !userJson) && window.location.protocol !== 'file:') {
+        window.location.href = '/admin/login.html';
+        return;
+      }
+      if (userJson) {
+        try {
+          const u = JSON.parse(userJson);
+          if (u.role !== 'admin' && window.location.protocol !== 'file:') {
+            localStorage.removeItem('nexayield_admin_token');
+            localStorage.removeItem('nexayield_admin_user');
+            window.location.href = '/admin/login.html';
+            return;
+          }
+        } catch (_) {
+          if (window.location.protocol !== 'file:') {
+            window.location.href = '/admin/login.html';
+            return;
+          }
+        }
+      }
+
       await loadSmtpStatus();
 
       const form = document.getElementById('form-test-email');

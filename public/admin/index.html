@@ -1485,8 +1485,8 @@ label {
   <script src="../js/admin/overview.js"></script>
 
   <script>
-    if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_user')) {
-      localStorage.setItem('nexayield_user', JSON.stringify({
+    if (window.location.protocol === 'file:' && !localStorage.getItem('nexayield_admin_user')) {
+      localStorage.setItem('nexayield_admin_user', JSON.stringify({
         id: 1, full_name: 'System Administrator', email: 'admin@nexayield.com', role: 'admin'
       }));
     }

@@ -8,7 +8,9 @@ const verifyJWT = async (req, res, next) => {
 
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
-    } else if (req.cookies && req.cookies.accessToken) {
+    } else if (req.originalUrl.startsWith('/api/admin') && req.cookies && req.cookies.adminAccessToken) {
+      token = req.cookies.adminAccessToken;
+    } else if (!req.originalUrl.startsWith('/api/admin') && req.cookies && req.cookies.accessToken) {
       token = req.cookies.accessToken;
     }
 

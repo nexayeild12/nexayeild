@@ -5,9 +5,10 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // Enforce admin clearance
-  const userJson = localStorage.getItem('nexayield_user');
-  if (!userJson && window.location.protocol !== 'file:') {
+  // Enforce isolated admin clearance
+  const adminToken = localStorage.getItem('nexayield_admin_token');
+  const userJson = localStorage.getItem('nexayield_admin_user');
+  if ((!adminToken || !userJson) && window.location.protocol !== 'file:') {
     window.location.href = '/admin/login.html';
     return;
   }
@@ -15,10 +16,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const u = JSON.parse(userJson);
       if (u.role !== 'admin' && window.location.protocol !== 'file:') {
-        window.location.href = '/dashboard.html';
+        localStorage.removeItem('nexayield_admin_token');
+        localStorage.removeItem('nexayield_admin_user');
+        window.location.href = '/admin/login.html';
         return;
       }
-    } catch (_) {}
+    } catch (_) {
+      if (window.location.protocol !== 'file:') {
+        window.location.href = '/admin/login.html';
+        return;
+      }
+    }
   }
 
   // --- DEPOSITS PAGE ---
