@@ -8,10 +8,13 @@ const env = require('./config/env');
 const db = require('./config/db');
 const { errorHandler } = require('./utils/errors');
 const { apiLimiter } = require('./middleware/rateLimit');
+const { verifyJWT } = require('./middleware/auth');
+const { requireAdmin } = require('./middleware/admin');
 const { initProfitEngine, runProfitEngine } = require('./services/profit');
 
 // Initialize app
 const app = express();
+app.set('trust proxy', 1);
 
 // High-speed Gzip / Brotli response compression (reduces payload by 70-80%)
 app.use(
@@ -100,13 +103,17 @@ app.use('/api/admin/deposits', require('./routes/admin/deposits'));
 app.use('/api/admin/withdrawals', require('./routes/admin/withdrawals'));
 app.use('/api/admin/email', require('./routes/admin/email'));
 
-// Manual trigger for profit engine (Admin or testing)
-app.post('/api/admin/trigger-profit-engine', async (req, res) => {
-  const result = await runProfitEngine();
-  res.json({ status: 'success', result });
+// Manual trigger for profit engine (Admin only)
+app.post('/api/admin/trigger-profit-engine', verifyJWT, requireAdmin, async (req, res, next) => {
+  try {
+    const result = await runProfitEngine();
+    res.json({ status: 'success', result });
+  } catch (err) {
+    next(err);
+  }
 });
 
-// Vercel Cron Automated Trigger Endpoint (runs every 15 minutes)
+// Vercel Cron Automated Trigger Endpoint
 app.all('/api/cron/profit-engine', async (req, res) => {
   try {
     const result = await runProfitEngine();
@@ -117,11 +124,16 @@ app.all('/api/cron/profit-engine', async (req, res) => {
 });
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  try {
+    await db.init();
+  } catch (_) {}
   res.json({
     status: 'online',
     app: 'NexaYield',
     mode: db.mode,
+    mysql_connected: db.mode === 'mysql',
+    ...(db.mode !== 'mysql' && db.lastMysqlError ? { db_warning: db.lastMysqlError } : {}),
     timestamp: new Date().toISOString()
   });
 });

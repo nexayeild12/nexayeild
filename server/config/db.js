@@ -9,9 +9,22 @@ class DatabaseWrapper {
     this.mysqlPool = null;
     this.sqliteDb = null;
     this.initialized = false;
+    this.initPromise = null;
+    this.lastMysqlError = null;
   }
 
   async init() {
+    if (this.initialized) return;
+    if (!this.initPromise) {
+      this.initPromise = this._doInit().catch((err) => {
+        this.initPromise = null;
+        throw err;
+      });
+    }
+    return this.initPromise;
+  }
+
+  async _doInit() {
     if (this.initialized) return;
 
     // Try connecting to MySQL first
@@ -52,13 +65,16 @@ class DatabaseWrapper {
       console.log(`[Database] Connected successfully to MySQL (${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME})`);
       return;
     } catch (err) {
+      this.lastMysqlError = err.message;
       console.warn(`[Database] MySQL unavailable (${err.message}). Initializing local SQLite engine fallback...`);
     }
 
     // Fallback to SQLite
     try {
       const sqlite3 = require('sqlite3').verbose();
-      const dbDir = path.resolve(__dirname, '../../database');
+      const dbDir = process.env.VERCEL
+        ? '/tmp'
+        : path.resolve(__dirname, '../../database');
       if (!fs.existsSync(dbDir)) {
         fs.mkdirSync(dbDir, { recursive: true });
       }
@@ -90,10 +106,6 @@ class DatabaseWrapper {
   }
 
   async initMysqlSchema() {
-    const bcrypt = require('bcryptjs');
-    const adminHash = bcrypt.hashSync('Admin123!', 12);
-    const investorHash = bcrypt.hashSync('Investor123!', 12);
-
     const tables = [
       `CREATE TABLE IF NOT EXISTS users (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -222,6 +234,8 @@ class DatabaseWrapper {
     // Check if admin user exists, seed if empty
     const [adminRows] = await this.mysqlPool.query("SELECT COUNT(*) as count FROM users WHERE email = 'admin@nexayield.com'");
     if (!adminRows || adminRows[0].count === 0) {
+      const bcrypt = require('bcryptjs');
+      const adminHash = bcrypt.hashSync('Admin123!', 12);
       await this.mysqlPool.query(
         `INSERT INTO users (full_name, email, password, phone, country, referral_code, kyc_status, role, balance, total_deposited, total_withdrawn, total_earned) VALUES 
          (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -232,6 +246,8 @@ class DatabaseWrapper {
     // Check if demo user exists
     const [userRows] = await this.mysqlPool.query("SELECT COUNT(*) as count FROM users WHERE email = 'investor@nexayield.com'");
     if (!userRows || userRows[0].count === 0) {
+      const bcrypt = require('bcryptjs');
+      const investorHash = bcrypt.hashSync('Investor123!', 12);
       await this.mysqlPool.query(
         `INSERT INTO users (full_name, email, password, phone, country, referral_code, kyc_status, role, balance, total_deposited, total_withdrawn, total_earned) VALUES 
          (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

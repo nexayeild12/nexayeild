@@ -5,6 +5,7 @@ const db = require('../config/db');
 const { verifyJWT } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const { AppError } = require('../utils/errors');
+const { toSqlDatetime } = require('../utils/format');
 
 router.use(verifyJWT);
 
@@ -68,7 +69,7 @@ router.post('/', validate(createInvestmentSchema), async (req, res, next) => {
     await db.query('UPDATE users SET balance = balance - ? WHERE id = ?', [amount, userId]);
 
     // Calculate next_cycle (48 hours from now)
-    const nextCycle = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+    const nextCycle = toSqlDatetime(new Date(Date.now() + 48 * 60 * 60 * 1000));
 
     const [result] = await db.query(
       `INSERT INTO investments (user_id, plan_id, principal, current_val, compound, status, next_cycle)

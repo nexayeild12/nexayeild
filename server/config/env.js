@@ -6,11 +6,14 @@ const envSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   
   // Database
+  DATABASE_URL: Joi.string().allow('').optional(),
+  MYSQL_URL: Joi.string().allow('').optional(),
   DB_HOST: Joi.string().default('localhost'),
   DB_PORT: Joi.number().default(3306),
   DB_NAME: Joi.string().default('nexayield'),
   DB_USER: Joi.string().default('root'),
   DB_PASS: Joi.string().allow('').default(''),
+  DB_SSL: Joi.string().valid('true', 'false').default('false'),
   
   // JWT
   JWT_ACCESS_SECRET: Joi.string().default('nexayield_super_secure_access_secret_key_minimum_64_characters_long_crypto_2026'),

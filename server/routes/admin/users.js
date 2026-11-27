@@ -7,7 +7,7 @@ const { verifyJWT } = require('../../middleware/auth');
 const { requireAdmin } = require('../../middleware/admin');
 const { validate } = require('../../middleware/validate');
 const { AppError } = require('../../utils/errors');
-const { generateReferralCode, generateTxRef } = require('../../utils/format');
+const { generateReferralCode, generateTxRef, toSqlDatetime } = require('../../utils/format');
 const { sendWelcomeEmail, sendAdminProvisionedUserEmail } = require('../../services/email');
 
 router.use(verifyJWT, requireAdmin);
@@ -41,8 +41,8 @@ const createUserSchema = Joi.object({
   role: Joi.string().valid('user', 'admin').default('user'),
   balance: Joi.number().min(0).default(0),
   kyc_status: Joi.string().valid('pending', 'verified', 'rejected').default('verified'),
-  referral_code: Joi.string().allow('', null).max(20),
-  referred_by: Joi.string().allow('', null).max(20),
+  referral_code: Joi.string().allow('', null).max(12),
+  referred_by: Joi.string().allow('', null).max(12),
   plan_id: Joi.number().integer().allow(null, 0).optional()
 });
 
@@ -89,7 +89,16 @@ router.post('/', validate(createUserSchema), async (req, res, next) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const finalRefCode = referral_code ? referral_code.trim().toUpperCase() : generateReferralCode(full_name);
+    const finalRefCode = referral_code ? referral_code.trim().toUpperCase().slice(0, 12) : generateReferralCode(full_name);
+
+    // Ensure referral code is unique
+    const [existingRef] = await db.query('SELECT id FROM users WHERE referral_code = ? LIMIT 1', [finalRefCode]);
+    if (existingRef && existingRef.length > 0) {
+      if (referral_code) {
+        return next(new AppError('This referral code is already assigned to another investor.', 400));
+      }
+    }
+    const uniqueRefCode = existingRef && existingRef.length > 0 ? generateReferralCode(full_name) : finalRefCode;
     
     // If a plan is selected and balance is lower than plan min, set to plan min_amount
     let initialBal = Number(balance) || 0;
@@ -106,7 +115,7 @@ router.post('/', validate(createUserSchema), async (req, res, next) => {
         hashedPassword,
         phone || '',
         country || 'Global',
-        finalRefCode,
+        uniqueRefCode,
         referredById,
         role,
         initialBal,
@@ -131,7 +140,7 @@ router.post('/', validate(createUserSchema), async (req, res, next) => {
     let createdInvestment = null;
     if (selectedPlan) {
       const cycleHours = selectedPlan.cycle_hours || 48;
-      const nextCycle = new Date(Date.now() + cycleHours * 60 * 60 * 1000).toISOString();
+      const nextCycle = toSqlDatetime(new Date(Date.now() + cycleHours * 60 * 60 * 1000));
       
       const [invResult] = await db.query(
         `INSERT INTO investments (user_id, plan_id, principal, current_val, compound, status, next_cycle)
@@ -164,12 +173,12 @@ router.post('/', validate(createUserSchema), async (req, res, next) => {
       full_name: full_name.trim(),
       email: normalizedEmail,
       phone: phone || '',
-      country: country || 'Nigeria',
+      country: country || 'Global',
       role,
       balance: initialBal,
       total_deposited: initialBal,
       kyc_status,
-      referral_code: finalRefCode,
+      referral_code: uniqueRefCode,
       is_active: 1
     };
 
@@ -491,7 +500,7 @@ router.post('/:id/unlock-withdrawal', async (req, res, next) => {
     // Complete all active investments for this user
     await db.query(
       `UPDATE investments SET status = 'completed', ended_at = ? WHERE user_id = ? AND status = 'active'`,
-      [new Date().toISOString(), userId]
+      [toSqlDatetime(), userId]
     );
 
     // Notify user

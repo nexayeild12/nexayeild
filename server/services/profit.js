@@ -2,11 +2,13 @@ const cron = require('node-cron');
 const db = require('../config/db');
 const { sendProfitCreditEmail } = require('./email');
 const { creditReferralCommission } = require('./referral');
+const { toSqlDatetime } = require('../utils/format');
 
 const runProfitEngine = async () => {
   console.log('[Profit Engine] Scanning active investments for due cycles...');
   try {
-    const nowIso = new Date().toISOString();
+    const nowIso = toSqlDatetime();
+    const nextCycleSql = toSqlDatetime(new Date(Date.now() + 48 * 60 * 60 * 1000));
 
     // Query active investments whose next cycle has arrived
     const [investments] = await db.query(
@@ -42,9 +44,9 @@ const runProfitEngine = async () => {
         await db.query(
           `UPDATE investments 
            SET current_val = ?, 
-               next_cycle = datetime(next_cycle, '+48 hours') 
+               next_cycle = ? 
            WHERE id = ?`,
-          [updatedVal, inv.id]
+          [updatedVal, nextCycleSql, inv.id]
         );
         await db.query(
           `UPDATE users 
@@ -58,9 +60,9 @@ const runProfitEngine = async () => {
         newBalance = Number((newBalance + profit).toFixed(8));
         await db.query(
           `UPDATE investments 
-           SET next_cycle = datetime(next_cycle, '+48 hours') 
+           SET next_cycle = ? 
            WHERE id = ?`,
-          [inv.id]
+          [nextCycleSql, inv.id]
         );
         await db.query(
           `UPDATE users 

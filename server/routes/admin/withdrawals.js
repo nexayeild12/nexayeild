@@ -7,6 +7,7 @@ const { requireAdmin } = require('../../middleware/admin');
 const { validate } = require('../../middleware/validate');
 const { sendWithdrawalStatusEmail } = require('../../services/email');
 const { AppError } = require('../../utils/errors');
+const { toSqlDatetime } = require('../../utils/format');
 
 router.use(verifyJWT, requireAdmin);
 
@@ -62,7 +63,7 @@ router.patch('/:id/process', validate(processWithdrawalSchema), async (req, res,
       return next(new AppError(`Withdrawal has already been marked as ${item.status}.`, 400));
     }
 
-    const nowIso = new Date().toISOString();
+    const nowIso = toSqlDatetime();
 
     // If rejected, refund balance to user
     if (status === 'rejected') {
@@ -125,7 +126,7 @@ router.post('/manual', async (req, res, next) => {
     }
 
     const isPaid = status === 'paid';
-    const nowIso = new Date().toISOString();
+    const nowIso = toSqlDatetime();
 
     const [result] = await db.query(
       `INSERT INTO withdrawals (user_id, amount, method, account_detail, status, note, processed_at)
@@ -145,9 +146,9 @@ router.post('/manual', async (req, res, next) => {
     if (isPaid) {
       await db.query(
         `UPDATE users 
-         SET balance = MAX(0, balance - ?), total_withdrawn = total_withdrawn + ?
+         SET balance = CASE WHEN balance > ? THEN balance - ? ELSE 0 END, total_withdrawn = total_withdrawn + ?
          WHERE id = ?`,
-        [withAmount, withAmount, user_id]
+        [withAmount, withAmount, withAmount, user_id]
       );
     }
 

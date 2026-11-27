@@ -30,10 +30,16 @@ const generateTxRef = (prefix = 'TX') => {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
 };
 
+const toSqlDatetime = (date = new Date()) => {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.toISOString().slice(0, 19).replace('T', ' ');
+};
+
 module.exports = {
   formatCurrency,
   formatDate,
   generateReferralCode,
-  generateTxRef
+  generateTxRef,
+  toSqlDatetime
 };
 

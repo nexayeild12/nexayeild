@@ -4,6 +4,7 @@ const db = require('../../config/db');
 const { verifyJWT } = require('../../middleware/auth');
 const { requireAdmin } = require('../../middleware/admin');
 const { confirmDeposit } = require('../../services/payment');
+const { toSqlDatetime } = require('../../utils/format');
 
 router.use(verifyJWT, requireAdmin);
 
@@ -109,7 +110,7 @@ router.post('/manual', async (req, res, next) => {
         txRef,
         note || 'Admin Manual Credit',
         status,
-        isConfirmed ? new Date().toISOString() : null
+        isConfirmed ? toSqlDatetime() : null
       ]
     );
 

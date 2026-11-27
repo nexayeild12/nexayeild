@@ -86,7 +86,15 @@ router.post('/save-env', validate(saveSmtpSchema), async (req, res, next) => {
       process.env[key] = val;
     }
 
-    fs.writeFileSync(envPath, envContent, 'utf8');
+    let persistedToDisk = false;
+    if (!process.env.VERCEL) {
+      try {
+        fs.writeFileSync(envPath, envContent, 'utf8');
+        persistedToDisk = true;
+      } catch (fsErr) {
+        console.warn('[Email Config] Could not persist .env to disk (read-only fs):', fsErr.message);
+      }
+    }
 
     // Re-initialize transporter
     initTransporter({
@@ -99,7 +107,9 @@ router.post('/save-env', validate(saveSmtpSchema), async (req, res, next) => {
 
     res.status(200).json({
       status: 'success',
-      message: 'SMTP settings updated and active. You can now send a test email to verify!',
+      message: persistedToDisk
+        ? 'SMTP settings updated and saved. You can now send a test email to verify!'
+        : 'SMTP settings applied for this runtime session. To persist permanently on Vercel, add these variables in Vercel Project Settings.',
       data: getSmtpStatus()
     });
   } catch (err) {

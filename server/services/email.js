@@ -3,20 +3,24 @@ const env = require('../config/env');
 
 let transporter = null;
 
+function isDummySmtpPass(pass) {
+  return !pass || pass === 'test_resend_api_key' || pass.includes('test_') || pass.includes('demo');
+}
+
+function getSmtpConfig(customConfig = null) {
+  const host = customConfig?.host || process.env.SMTP_HOST || env.SMTP_HOST || 'smtp.resend.com';
+  const port = Number(customConfig?.port || process.env.SMTP_PORT || env.SMTP_PORT) || 465;
+  const user = customConfig?.user || process.env.SMTP_USER || env.SMTP_USER || '';
+  const pass = customConfig?.pass || process.env.SMTP_PASS || env.SMTP_PASS || '';
+  const from = customConfig?.from || process.env.EMAIL_FROM || env.EMAIL_FROM || 'noreply@nexayield.com';
+  const service = customConfig?.service || process.env.SMTP_SERVICE || env.SMTP_SERVICE || (host && host.includes('gmail') ? 'gmail' : undefined);
+  return { host, port, user, pass, from, service };
+}
+
 function initTransporter(customConfig = null) {
-  const host = customConfig?.host || env.SMTP_HOST;
-  const port = Number(customConfig?.port || env.SMTP_PORT) || 587;
-  const user = customConfig?.user || env.SMTP_USER;
-  const pass = customConfig?.pass || env.SMTP_PASS;
-  const service = customConfig?.service || env.SMTP_SERVICE || (host && host.includes('gmail') ? 'gmail' : undefined);
+  const { host, port, user, pass, service } = getSmtpConfig(customConfig);
 
-  if (!user || !pass) {
-    transporter = null;
-    return null;
-  }
-
-  const isDummyKey = !pass || pass === 'test_resend_api_key' || pass.includes('test_') || pass.includes('demo');
-  if (isDummyKey) {
+  if (!user || isDummySmtpPass(pass)) {
     transporter = null;
     return null;
   }
@@ -55,12 +59,8 @@ function initTransporter(customConfig = null) {
 initTransporter();
 
 const getSmtpStatus = () => {
-  const host = env.SMTP_HOST || 'smtp.resend.com';
-  const port = env.SMTP_PORT || 465;
-  const user = env.SMTP_USER || '';
-  const pass = env.SMTP_PASS || '';
-  const isDummyKey = !pass || pass === 'test_resend_api_key' || pass.includes('test_') || pass.includes('demo');
-  const isConfigured = Boolean(user && pass && !isDummyKey);
+  const { host, port, user, pass, from } = getSmtpConfig();
+  const isConfigured = Boolean(user && !isDummySmtpPass(pass));
 
   return {
     configured: isConfigured,
@@ -68,7 +68,7 @@ const getSmtpStatus = () => {
     host,
     port,
     user: user ? `${user.substring(0, 3)}***@${user.split('@')[1] || 'domain'}` : 'Not set',
-    from: env.EMAIL_FROM || 'noreply@nexayield.com',
+    from,
     hasTransporter: Boolean(transporter)
   };
 };
@@ -76,19 +76,21 @@ const getSmtpStatus = () => {
 const sendEmail = async ({ to, subject, html, text }) => {
   if (!to) return;
 
-  const fromAddress = env.EMAIL_FROM || 'noreply@nexayield.com';
+  const { pass, from } = getSmtpConfig();
   const mailOptions = {
-    from: `"NexaYield" <${fromAddress}>`,
+    from: `"NexaYield" <${from}>`,
     to,
     subject,
     text: text || html.replace(/<[^>]*>?/gm, ''),
     html
   };
 
-  const isDummyKey = !env.SMTP_PASS || env.SMTP_PASS === 'test_resend_api_key' || env.SMTP_PASS.includes('test_') || env.SMTP_PASS.includes('demo');
-  
+  if (!transporter && !isDummySmtpPass(pass)) {
+    initTransporter();
+  }
+
   // If not configured with a live key, simulate cleanly without crashing
-  if (!transporter || isDummyKey) {
+  if (!transporter || isDummySmtpPass(pass)) {
     console.log(`[Email Simulated] To: ${to} | Subject: "${subject}"`);
     return {
       messageId: 'simulated-' + Date.now(),
@@ -139,8 +141,9 @@ const testSmtpConnection = async (testRecipient) => {
 
     // 2. Send test email if recipient provided
     if (testRecipient) {
+      const cfg = getSmtpConfig();
       const info = await transporter.sendMail({
-        from: `"NexaYield System Test" <${env.EMAIL_FROM || 'noreply@nexayield.com'}>`,
+        from: `"NexaYield System Test" <${cfg.from}>`,
         to: testRecipient,
         subject: 'NexaYield — Nodemailer SMTP Test Successful',
         html: `
@@ -148,9 +151,9 @@ const testSmtpConnection = async (testRecipient) => {
             <h2 style="color:#30D158; margin-top:0;">✅ Nodemailer is Working!</h2>
             <p style="color:#A3A3A3;">Your NexaYield SMTP mail server successfully dispatched this message to your inbox.</p>
             <div style="background:#111; padding:15px; border-radius:6px; border:1px solid #222; margin:20px 0; font-family:monospace; font-size:13px; color:#E5E5E5;">
-              <div>Host: ${env.SMTP_HOST}</div>
-              <div>Port: ${env.SMTP_PORT}</div>
-              <div>Sender: ${env.EMAIL_FROM}</div>
+              <div>Host: ${cfg.host}</div>
+              <div>Port: ${cfg.port}</div>
+              <div>Sender: ${cfg.from}</div>
               <div>Timestamp: ${new Date().toISOString()}</div>
             </div>
             <p style="color:#737373; font-size:12px;">Institutional Protocol Automated Test.</p>
@@ -252,7 +255,14 @@ const sendWithdrawalStatusEmail = async (user, amount, status, note = '') => {
 };
 
 const sendAdminProvisionedUserEmail = async ({ user, rawPassword, plan, initialDeposit, investment }) => {
-  const portalUrl = `${env.APP_URL || 'http://localhost:5000'}/login.html`;
+  const portalUrl = `${process.env.APP_URL || env.APP_URL || 'http://localhost:5000'}/login.html`;
+  const nextCycleDisplay = investment?.next_cycle
+    ? new Date(
+        typeof investment.next_cycle === 'string' && !investment.next_cycle.includes('T')
+          ? investment.next_cycle.replace(' ', 'T') + 'Z'
+          : investment.next_cycle
+      ).toUTCString()
+    : '';
   const planSection = plan ? `
     <div style="background:#0F172A; border:1px solid #334155; border-radius:8px; padding:20px; margin:20px 0;">
       <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#94A3B8; margin-bottom:8px;">Subscribed Investment Plan</div>
@@ -270,10 +280,10 @@ const sendAdminProvisionedUserEmail = async ({ user, rawPassword, plan, initialD
           <td style="padding:6px 0; color:#94A3B8;">Cycle Status:</td>
           <td style="padding:6px 0; font-weight:600; color:#10B981; text-align:right;">Active & Compounding</td>
         </tr>
-        ${investment?.next_cycle ? `
+        ${nextCycleDisplay ? `
         <tr>
           <td style="padding:6px 0; color:#94A3B8;">First Payout Date:</td>
-          <td style="padding:6px 0; font-weight:600; color:#FFFFFF; text-align:right;">${new Date(investment.next_cycle).toUTCString()}</td>
+          <td style="padding:6px 0; font-weight:600; color:#FFFFFF; text-align:right;">${nextCycleDisplay}</td>
         </tr>` : ''}
       </table>
     </div>

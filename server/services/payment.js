@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const env = require('../config/env');
 const db = require('../config/db');
-const { generateTxRef } = require('../utils/format');
+const { generateTxRef, toSqlDatetime } = require('../utils/format');
 const { sendDepositConfirmedEmail } = require('./email');
 const { creditReferralCommission } = require('./referral');
 
@@ -100,7 +100,7 @@ const confirmDeposit = async (txRef, gatewayRef = null) => {
     return { alreadyConfirmed: true, deposit };
   }
 
-  const nowIso = new Date().toISOString();
+  const nowIso = toSqlDatetime();
 
   // Update deposit to confirmed
   await db.query(

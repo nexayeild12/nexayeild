@@ -1,5 +1,6 @@
 .env
-.env.local
+.env.*
+vercel-*.js
 .git
 database/*.sqlite*
 database/*.sqlite
