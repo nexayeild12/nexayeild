@@ -123,6 +123,11 @@ app.all('/api/cron/profit-engine', async (req, res) => {
   }
 });
 
+// API root endpoint
+app.get('/api', (req, res) => {
+  res.json({ status: 'online', app: 'NexaYield API' });
+});
+
 // Health check endpoint
 app.get('/api/health', async (req, res) => {
   try {
