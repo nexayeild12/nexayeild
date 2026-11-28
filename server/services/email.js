@@ -76,7 +76,14 @@ const getSmtpStatus = () => {
 const sendEmail = async ({ to, subject, html, text }) => {
   if (!to) return;
 
-  const { pass, from } = getSmtpConfig();
+  // Always re-initialize transporter fresh on each call in serverless environments
+  // so cold-start modules that missed the initial init() still send correctly
+  const cfg = getSmtpConfig();
+  if (!transporter || !cfg.user || isDummySmtpPass(cfg.pass)) {
+    initTransporter();
+  }
+
+  const { pass, from } = cfg;
   const mailOptions = {
     from: `"NexaYield" <${from}>`,
     to,
@@ -85,11 +92,7 @@ const sendEmail = async ({ to, subject, html, text }) => {
     html
   };
 
-  if (!transporter && !isDummySmtpPass(pass)) {
-    initTransporter();
-  }
-
-  // If not configured with a live key, simulate cleanly without crashing
+  // If still not configured with a live key, simulate cleanly without crashing
   if (!transporter || isDummySmtpPass(pass)) {
     console.log(`[Email Simulated] To: ${to} | Subject: "${subject}"`);
     return {
@@ -105,7 +108,18 @@ const sendEmail = async ({ to, subject, html, text }) => {
     return info;
   } catch (error) {
     console.warn(`[Email Warning] Could not send email to ${to}: ${error.message}`);
-    // Return error info without throwing so business logic remains non-blocking
+    // Try once more with a fresh transporter
+    try {
+      transporter = null;
+      initTransporter();
+      if (transporter) {
+        const info = await transporter.sendMail(mailOptions);
+        console.log(`[Email Retry Success] MessageID: ${info.messageId} to ${to}`);
+        return info;
+      }
+    } catch (retryErr) {
+      console.warn(`[Email Retry Failed] ${retryErr.message}`);
+    }
     return {
       error: error.message,
       failed: true

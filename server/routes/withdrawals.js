@@ -13,6 +13,29 @@ router.get('/status', async (req, res, next) => {
   try {
     const userId = req.user.id;
 
+    // KYC check
+    const [userRow2] = await db.query(
+      'SELECT balance, kyc_status FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    const kyc = userRow2?.[0]?.kyc_status;
+    const balance = Number(userRow2?.[0]?.balance) || 0;
+
+    if (!kyc || kyc !== 'verified') {
+      return res.status(200).json({
+        status: 'success',
+        data: {
+          locked: true,
+          reason: 'kyc_pending',
+          kyc_status: kyc || 'pending',
+          balance,
+          message: kyc === 'rejected'
+            ? 'KYC rejected. Contact support.'
+            : 'Account pending KYC verification.'
+        }
+      });
+    }
+
     const [activeInvestments] = await db.query(
       `SELECT i.id, i.next_cycle, p.name AS plan_name, p.cycle_hours
        FROM investments i
@@ -21,9 +44,6 @@ router.get('/status', async (req, res, next) => {
        ORDER BY i.next_cycle ASC`,
       [userId]
     );
-
-    const [userRow] = await db.query('SELECT balance FROM users WHERE id = ? LIMIT 1', [userId]);
-    const balance = Number(userRow?.[0]?.balance) || 0;
 
     if (!activeInvestments || activeInvestments.length === 0) {
       return res.status(200).json({
@@ -91,6 +111,22 @@ router.post('/', validate(createWithdrawalSchema), async (req, res, next) => {
   try {
     const { amount, method, account_detail } = req.body;
     const userId = req.user.id;
+
+    // ── KYC Pending Block: users must be verified before withdrawing ──
+    const [userKycRow] = await db.query(
+      'SELECT kyc_status, full_name FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    const kyc = userKycRow?.[0]?.kyc_status;
+    if (!kyc || kyc !== 'verified') {
+      return res.status(403).json({
+        status: 'fail',
+        code: 'KYC_PENDING',
+        message: kyc === 'rejected'
+          ? 'Your KYC verification was rejected. Please contact support to resolve your account status before withdrawing.'
+          : 'Your account is pending KYC verification. Withdrawals are available once your identity is verified by administration.'
+      });
+    }
 
     // ── Withdrawal Lock: block while any active investment is still running ──
     const [activeInvestments] = await db.query(
