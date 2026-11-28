@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -984,7 +984,32 @@ label {
   color: var(--accent);
 }
 
-@media (max-width: 900px) {
+/* Sidebar overlay for mobile */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 49;
+}
+.sidebar-overlay.active { display: block; }
+
+/* Hamburger button — hidden on desktop */
+.sidebar-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--fg);
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: var(--r-sm);
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-toggle svg, .sidebar-toggle i { width: 22px; height: 22px; }
+
+/* Tablet: slim icon-only sidebar */
+@media (max-width: 1024px) {
   .app-sidebar {
     width: 72px;
   }
@@ -995,34 +1020,50 @@ label {
     justify-content: center;
     padding: 0.75rem 0;
   }
-  .app-topbar {
-    padding: 0 1rem;
-  }
   .app-content {
     padding: 1.25rem;
   }
-}
-
-@media (max-width: 860px) {
-  .nav-links, .nav-actions {
-    display: none;
-  }
-  .nav-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .app-topbar {
+    padding: 0 1rem;
   }
 }
 
+/* Mobile: hide sidebar entirely, show hamburger + bottom nav */
 @media (max-width: 680px) {
+  .sidebar-toggle {
+    display: flex;
+  }
   .app-sidebar {
-    display: none;
+    position: fixed;
+    left: -280px;
+    top: 0;
+    width: 260px !important;
+    height: 100%;
+    z-index: 50;
+    transition: left 0.25s ease;
+    overflow-y: auto;
+  }
+  .app-sidebar.open {
+    left: 0;
+  }
+  /* Restore text in open state */
+  .app-sidebar.open .sidebar-link span,
+  .app-sidebar.open .user-meta,
+  .app-sidebar.open .nav-brand span:not(.brand-badge) {
+    display: block;
+  }
+  .app-sidebar.open .sidebar-link {
+    justify-content: flex-start;
+    padding: 0.75rem 1rem;
   }
   .mobile-bottom-nav {
     display: flex;
   }
   .app-content {
-    padding-bottom: 80px;
+    padding: 1rem 1rem 90px;
+  }
+  .app-topbar {
+    padding: 0 1rem;
   }
 }
 
@@ -1374,6 +1415,8 @@ label {
     </div>
   </div>
 
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
   <div class="app-container">
     <!-- Sidebar -->
     <aside class="app-sidebar">
@@ -1588,6 +1631,29 @@ label {
         id: 1, full_name: 'System Administrator', email: 'admin@nexayield.com', role: 'admin'
       }));
     }
+  </script>
+<script>
+  // Sidebar toggle for mobile
+  (function() {
+    const toggle = document.getElementById('sidebar-toggle');
+    const sidebar = document.querySelector('.app-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (!toggle || !sidebar || !overlay) return;
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    toggle.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    // Close when a nav link is tapped
+    sidebar.querySelectorAll('.sidebar-link').forEach(a => a.addEventListener('click', closeSidebar));
+  })();
   </script>
 </body>
 </html>
