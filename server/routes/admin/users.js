@@ -566,6 +566,62 @@ router.post('/:id/reset-credentials', async (req, res, next) => {
   }
 });
 
+// POST /api/admin/users/:id/resend-welcome
+// Resends the congratulations, payment & plan confirmation email to an existing user
+router.post('/:id/resend-welcome', async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    const [rows] = await db.query(
+      'SELECT id, full_name, email, referral_code, balance, total_deposited FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    if (!rows || rows.length === 0) {
+      return next(new AppError('User not found', 404));
+    }
+    const user = rows[0];
+
+    const [invRows] = await db.query(
+      `SELECT i.id, i.plan_id, i.principal, i.next_cycle, p.name AS plan_name, p.rate, p.cycle_hours
+       FROM investments i
+       JOIN plans p ON i.plan_id = p.id
+       WHERE i.user_id = ?
+       ORDER BY i.id DESC
+       LIMIT 1`,
+      [userId]
+    );
+
+    const inv = invRows && invRows.length > 0 ? invRows[0] : null;
+    const plan = inv ? { id: inv.plan_id, name: inv.plan_name, rate: inv.rate, cycle_hours: inv.cycle_hours } : null;
+    const investment = inv ? { id: inv.id, plan_id: inv.plan_id, plan_name: inv.plan_name, principal: inv.principal, next_cycle: inv.next_cycle } : null;
+    const initialDeposit = Number(inv?.principal || user.total_deposited || user.balance || 0);
+
+    const emailResult = await sendAdminProvisionedUserEmail({
+      user,
+      rawPassword: 'Use your existing password',
+      plan,
+      initialDeposit,
+      investment
+    });
+
+    const emailSent = Boolean(emailResult && !emailResult.failed && !emailResult.simulated);
+    if (!emailSent) {
+      return res.status(500).json({
+        status: 'fail',
+        message: emailResult?.error || 'Email delivery failed or SMTP is in simulation mode.',
+        data: { email_sent: false, to: user.email }
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      message: `Congratulations email delivered to ${user.email}`,
+      data: { email_sent: true, to: user.email }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // DELETE /api/admin/users/:id (Permanently delete user)
 router.delete('/:id', async (req, res, next) => {
   try {

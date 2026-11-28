@@ -99,6 +99,9 @@ function renderUsersTable(users) {
           <button class="btn btn-outline btn-sm open-adjust-balance" data-user-id="${u.id}" data-user-name="${u.full_name}" data-balance="${u.balance}" style="padding:0.35rem 0.65rem; font-size:0.8rem;" title="Add or deduct balance">
             <i data-lucide="plus-circle"></i> Add/Deduct
           </button>
+          <button class="btn btn-outline btn-sm resend-welcome-btn" data-user-id="${u.id}" data-email="${u.email}" style="padding:0.35rem 0.65rem; font-size:0.8rem;" title="Resend Congratulations & Plan Email">
+            <i data-lucide="mail"></i> Resend Email
+          </button>
           <button class="btn btn-ghost btn-sm toggle-status-btn" data-user-id="${u.id}" data-active="${u.is_active}" title="${u.is_active ? 'Deactivate' : 'Activate'}">
             <i data-lucide="${u.is_active ? 'slash' : 'check'}"></i>
           </button>
@@ -131,6 +134,29 @@ function renderUsersTable(users) {
       const uid = btn.getAttribute('data-user-id');
       const targetUser = allUsers.find(u => String(u.id) === String(uid));
       if (targetUser) openCredentialsModal(targetUser);
+    });
+  });
+
+  // Attach Resend Congratulations Email listeners
+  document.querySelectorAll('.resend-welcome-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid = btn.getAttribute('data-user-id');
+      const email = btn.getAttribute('data-email');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await apiFetch(`/api/admin/users/${uid}/resend-welcome`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to send email');
+        showToast(data.message || `Congratulations email sent to ${email}`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        if (window.initIcons) initIcons(btn);
+      }
     });
   });
 
