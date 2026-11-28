@@ -27,7 +27,6 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/pages/auth.css">
 
   <style>
     body {
@@ -91,6 +90,14 @@
       height: 18px;
       flex-shrink: 0;
       margin-top: 2px;
+    }
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+      }
+      .admin-auth-card {
+        padding: 2rem 1.25rem;
+      }
     }
   </style>
 </head>
@@ -163,7 +170,7 @@
         try {
           const u = JSON.parse(existingUserJson);
           if (u.role === 'admin') {
-            window.location.href = '/admin/index.html';
+            window.location.href = '/admin';
             return;
           }
         } catch (_) {}
@@ -217,7 +224,7 @@
           localStorage.setItem('nexayield_admin_user', JSON.stringify(data.data.user));
 
           showToast('Signed in to Admin Command Center', 'success');
-          window.location.href = '/admin/index.html';
+          window.location.href = '/admin';
         } catch (err) {
           errBox.textContent = err.message;
           errBox.classList.remove('hidden');

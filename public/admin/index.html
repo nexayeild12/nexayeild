@@ -1318,6 +1318,14 @@ label {
   gap: 1.5rem;
 }
 
+/* ── Action Grid ── */
+.admin-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
 /* ── Responsive Rules ── */
 @media (max-width: 1200px) {
   .admin-stats-grid {
@@ -1326,8 +1334,31 @@ label {
 }
 
 @media (max-width: 768px) {
+  .admin-action-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-topbar {
+    height: auto;
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .app-topbar > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  .app-topbar #btn-run-profit-engine {
+    width: 100%;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+  }
   .admin-stats-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
   .admin-filter-bar {
     flex-direction: column;
@@ -1372,27 +1403,27 @@ label {
       </div>
 
       <nav class="sidebar-nav">
-        <a href="/admin/index.html" class="sidebar-link active">
+        <a href="/admin" class="sidebar-link active">
           <i data-lucide="layout-dashboard"></i>
           <span>Overview</span>
         </a>
-        <a href="/admin/users.html" class="sidebar-link">
+        <a href="/admin/users" class="sidebar-link">
           <i data-lucide="users"></i>
           <span>Investors</span>
         </a>
-        <a href="/admin/deposits.html" class="sidebar-link">
+        <a href="/admin/deposits" class="sidebar-link">
           <i data-lucide="arrow-down-circle"></i>
           <span>Deposits</span>
         </a>
-        <a href="/admin/withdrawals.html" class="sidebar-link">
+        <a href="/admin/withdrawals" class="sidebar-link">
           <i data-lucide="arrow-up-circle"></i>
           <span>Withdrawals</span>
         </a>
-        <a href="/admin/settings.html" class="sidebar-link">
+        <a href="/admin/settings" class="sidebar-link">
           <i data-lucide="settings"></i>
           <span>Settings</span>
         </a>
-        <a href="/dashboard.html" class="sidebar-link" style="margin-top:1.5rem; color:var(--dim);">
+        <a href="/dashboard" class="sidebar-link" style="margin-top:1.5rem; color:var(--dim);">
           <i data-lucide="user"></i>
           <span>Investor View</span>
         </a>
@@ -1454,14 +1485,14 @@ label {
         </div>
 
         <!-- Action Grid -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:2rem;">
+        <div class="admin-action-grid">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
               <h3 class="card-title">Pending Withdrawal Requests</h3>
               <span class="badge badge-warning" id="adm-pending-with">0</span>
             </div>
             <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1.25rem;">Investors awaiting manual or multi-sig approval of bank & USDT payouts.</p>
-            <a href="/admin/withdrawals.html" class="btn btn-outline btn-md">
+            <a href="/admin/withdrawals" class="btn btn-outline btn-md">
               <i data-lucide="arrow-up-circle"></i> Review Withdrawals
             </a>
           </div>
@@ -1472,13 +1503,37 @@ label {
               <span class="badge badge-accent" id="adm-pending-dep">0</span>
             </div>
             <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1.25rem;">Transactions awaiting blockchain confirmations or manual wire verification.</p>
-            <a href="/admin/deposits.html" class="btn btn-outline btn-md">
+            <a href="/admin/deposits" class="btn btn-outline btn-md">
               <i data-lucide="arrow-down-circle"></i> Review Deposits
             </a>
           </div>
         </div>
       </div>
     </main>
+
+    <!-- Mobile Bottom Navigation for Admin -->
+    <nav class="mobile-bottom-nav">
+      <a href="/admin" class="mobile-nav-item active">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Overview</span>
+      </a>
+      <a href="/admin/users" class="mobile-nav-item">
+        <i data-lucide="users"></i>
+        <span>Investors</span>
+      </a>
+      <a href="/admin/deposits" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposits</span>
+      </a>
+      <a href="/admin/withdrawals" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Payouts</span>
+      </a>
+      <a href="/admin/settings" class="mobile-nav-item">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
   </div>
 
   <script src="../js/main.js"></script>

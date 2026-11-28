@@ -179,7 +179,7 @@ async function apiFetch(endpoint, options = {}) {
         if (!isPublic) {
           localStorage.removeItem(tokenKey);
           localStorage.removeItem(userKey);
-          window.location.href = adminMode ? '/admin/login.html' : '/login.html';
+          window.location.href = adminMode ? '/admin/login' : '/login';
         }
       }
     }
@@ -205,7 +205,7 @@ async function logoutUser() {
   if (!adminMode) {
     localStorage.removeItem('nexayield_refresh');
   }
-  window.location.href = adminMode ? '/admin/login.html' : '/login.html';
+  window.location.href = adminMode ? '/admin/login' : '/login';
 }
 
 // Format numbers

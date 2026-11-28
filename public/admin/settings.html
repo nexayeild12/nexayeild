@@ -1326,6 +1326,19 @@ label {
 }
 
 @media (max-width: 768px) {
+  .app-topbar {
+    height: auto;
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .app-topbar > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
   .admin-stats-grid {
     grid-template-columns: 1fr;
   }
@@ -1372,27 +1385,27 @@ label {
       </div>
 
       <nav class="sidebar-nav">
-        <a href="/admin/index.html" class="sidebar-link">
+        <a href="/admin" class="sidebar-link">
           <i data-lucide="layout-dashboard"></i>
           <span>Overview</span>
         </a>
-        <a href="/admin/users.html" class="sidebar-link">
+        <a href="/admin/users" class="sidebar-link">
           <i data-lucide="users"></i>
           <span>Investors</span>
         </a>
-        <a href="/admin/deposits.html" class="sidebar-link">
+        <a href="/admin/deposits" class="sidebar-link">
           <i data-lucide="arrow-down-circle"></i>
           <span>Deposits</span>
         </a>
-        <a href="/admin/withdrawals.html" class="sidebar-link">
+        <a href="/admin/withdrawals" class="sidebar-link">
           <i data-lucide="arrow-up-circle"></i>
           <span>Withdrawals</span>
         </a>
-        <a href="/admin/settings.html" class="sidebar-link active">
+        <a href="/admin/settings" class="sidebar-link active">
           <i data-lucide="settings"></i>
           <span>Settings</span>
         </a>
-        <a href="/dashboard.html" class="sidebar-link" style="margin-top:1.5rem; color:var(--dim);">
+        <a href="/dashboard" class="sidebar-link" style="margin-top:1.5rem; color:var(--dim);">
           <i data-lucide="user"></i>
           <span>Investor View</span>
         </a>
@@ -1609,6 +1622,30 @@ EMAIL_FROM=onboarding@resend.dev</pre>
         </div>
       </div>
     </main>
+
+    <!-- Mobile Bottom Navigation for Admin -->
+    <nav class="mobile-bottom-nav">
+      <a href="/admin" class="mobile-nav-item">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Overview</span>
+      </a>
+      <a href="/admin/users" class="mobile-nav-item">
+        <i data-lucide="users"></i>
+        <span>Investors</span>
+      </a>
+      <a href="/admin/deposits" class="mobile-nav-item">
+        <i data-lucide="arrow-down-circle"></i>
+        <span>Deposits</span>
+      </a>
+      <a href="/admin/withdrawals" class="mobile-nav-item">
+        <i data-lucide="arrow-up-circle"></i>
+        <span>Payouts</span>
+      </a>
+      <a href="/admin/settings" class="mobile-nav-item active">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
   </div>
 
   <script src="../js/main.js"></script>
@@ -1626,7 +1663,7 @@ EMAIL_FROM=onboarding@resend.dev</pre>
       const adminToken = localStorage.getItem('nexayield_admin_token');
       const userJson = localStorage.getItem('nexayield_admin_user');
       if ((!adminToken || !userJson) && window.location.protocol !== 'file:') {
-        window.location.href = '/admin/login.html';
+        window.location.href = '/admin/login';
         return;
       }
       if (userJson) {
@@ -1635,12 +1672,12 @@ EMAIL_FROM=onboarding@resend.dev</pre>
           if (u.role !== 'admin' && window.location.protocol !== 'file:') {
             localStorage.removeItem('nexayield_admin_token');
             localStorage.removeItem('nexayield_admin_user');
-            window.location.href = '/admin/login.html';
+            window.location.href = '/admin/login';
             return;
           }
         } catch (_) {
           if (window.location.protocol !== 'file:') {
-            window.location.href = '/admin/login.html';
+            window.location.href = '/admin/login';
             return;
           }
         }
