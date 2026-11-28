@@ -91,6 +91,38 @@ async function loadWithdrawalLockStatus() {
       banner.style.display = 'none';
       return;
     }
+    // ── KYC Pending Banner ──
+    if (data.reason === 'kyc_pending' || (data.kyc_status && data.kyc_status !== 'verified')) {
+      const isRejected = data.kyc_status === 'rejected';
+      banner.style.cssText = `
+        display:flex; align-items:flex-start; gap:1rem;
+        background:rgba(255,95,126,0.07); border:1px solid rgba(255,95,126,0.3);
+        border-radius:var(--r-md); padding:1rem 1.25rem; margin-bottom:1.5rem;
+      `;
+      banner.innerHTML = `
+        <div style="flex-shrink:0;color:var(--danger);margin-top:0.1rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:700;color:var(--danger);font-size:0.9rem;margin-bottom:0.3rem;">
+            ${isRejected ? 'KYC Verification Rejected' : 'Account Pending KYC Verification'}
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">
+            ${isRejected
+              ? 'Your KYC verification was rejected. Contact support to resolve your account status.'
+              : 'Your account is under review. Withdrawals will be enabled after admin verification.'}
+          </div>
+        </div>
+        <a href="mailto:support@nexayield.com" style="flex-shrink:0;font-size:0.8rem;color:var(--accent);text-decoration:none;margin-top:0.1rem;white-space:nowrap;">Support →</a>
+      `;
+      return;
+    }
+
+    // ── Investment Lock Banner ──
     const hours    = data.hours_remaining || 0;
     const days     = Math.floor(hours / 24);
     const remH     = hours % 24;

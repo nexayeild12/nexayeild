@@ -76,24 +76,11 @@ const getSmtpStatus = () => {
 const sendEmail = async ({ to, subject, html, text }) => {
   if (!to) return;
 
-  // Always re-initialize transporter fresh on each call in serverless environments
-  // so cold-start modules that missed the initial init() still send correctly
+  // Always create a FRESH transporter for every email call in serverless.
+  // Never reuse a module-level singleton — Vercel cold-starts destroy the connection.
   const cfg = getSmtpConfig();
-  if (!transporter || !cfg.user || isDummySmtpPass(cfg.pass)) {
-    initTransporter();
-  }
 
-  const { pass, from } = cfg;
-  const mailOptions = {
-    from: `"NexaYield" <${from}>`,
-    to,
-    subject,
-    text: text || html.replace(/<[^>]*>?/gm, ''),
-    html
-  };
-
-  // If still not configured with a live key, simulate cleanly without crashing
-  if (!transporter || isDummySmtpPass(pass)) {
+  if (!cfg.user || isDummySmtpPass(cfg.pass)) {
     console.log(`[Email Simulated] To: ${to} | Subject: "${subject}"`);
     return {
       messageId: 'simulated-' + Date.now(),
@@ -102,28 +89,56 @@ const sendEmail = async ({ to, subject, html, text }) => {
     };
   }
 
+  const mailOptions = {
+    from: `"NexaYield" <${cfg.from}>`,
+    to,
+    subject,
+    text: text || html.replace(/<[^>]*>?/gm, ''),
+    html
+  };
+
+  // Helper: build a fresh transporter and send
+  const tryWithFreshTransporter = async () => {
+    let t;
+    if (cfg.service === 'gmail') {
+      t = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: cfg.user, pass: cfg.pass },
+        tls: { rejectUnauthorized: false },
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 20000
+      });
+    } else {
+      t = nodemailer.createTransport({
+        host: cfg.host,
+        port: cfg.port,
+        secure: cfg.port === 465,
+        auth: { user: cfg.user, pass: cfg.pass },
+        tls: { rejectUnauthorized: false },
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 20000
+      });
+    }
+    return t.sendMail(mailOptions);
+  };
+
   try {
-    const info = await transporter.sendMail(mailOptions);
+    const info = await tryWithFreshTransporter();
     console.log(`[Email Sent] MessageID: ${info.messageId} to ${to}`);
     return info;
   } catch (error) {
-    console.warn(`[Email Warning] Could not send email to ${to}: ${error.message}`);
-    // Try once more with a fresh transporter
+    console.warn(`[Email Warning] First attempt failed for ${to}: ${error.message}`);
+    // Retry once more with a fresh transporter (handles transient SMTP issues)
     try {
-      transporter = null;
-      initTransporter();
-      if (transporter) {
-        const info = await transporter.sendMail(mailOptions);
-        console.log(`[Email Retry Success] MessageID: ${info.messageId} to ${to}`);
-        return info;
-      }
+      const info = await tryWithFreshTransporter();
+      console.log(`[Email Retry Success] MessageID: ${info.messageId} to ${to}`);
+      return info;
     } catch (retryErr) {
       console.warn(`[Email Retry Failed] ${retryErr.message}`);
+      return { error: retryErr.message, failed: true };
     }
-    return {
-      error: error.message,
-      failed: true
-    };
   }
 };
 

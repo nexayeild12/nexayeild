@@ -55,60 +55,101 @@ function showLockBanner(info) {
   const existing = document.getElementById('withdrawal-lock-banner');
   if (existing) existing.remove();
 
-  const hours = info.hours_remaining || 0;
-  const days  = Math.floor(hours / 24);
-  const remH  = hours % 24;
-  const timeStr = days > 0
-    ? `${days}d ${remH}h remaining`
-    : `${hours}h remaining`;
-
-  const unlockDate = info.earliest_unlock
-    ? new Date(info.earliest_unlock).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
-    : 'Next cycle completion';
-
   const banner = document.createElement('div');
   banner.id = 'withdrawal-lock-banner';
-  banner.style.cssText = `
-    background: rgba(255,95,126,0.08);
-    border: 1px solid rgba(255,95,126,0.35);
-    border-radius: var(--r-md);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-  `;
-  banner.innerHTML = `
-    <div style="flex-shrink:0; color:var(--danger); margin-top:0.1rem;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
-        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-      </svg>
-    </div>
-    <div style="flex:1;">
-      <div style="font-weight:700; color:var(--danger); font-size:0.95rem; margin-bottom:0.4rem;">
-        Withdrawal Locked — Active Plan in Progress
+
+  // ── KYC Pending Banner ──
+  if (info.reason === 'kyc_pending' || (info.kyc_status && info.kyc_status !== 'verified')) {
+    const isRejected = info.kyc_status === 'rejected';
+    banner.style.cssText = `
+      background: rgba(255,95,126,0.08);
+      border: 1px solid rgba(255,95,126,0.35);
+      border-radius: var(--r-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    `;
+    banner.innerHTML = `
+      <div style="flex-shrink:0; color:var(--danger); margin-top:0.1rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
       </div>
-      <div style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
-        Your capital is currently deployed in <strong style="color:var(--fg);">${info.plan_name || 'an active investment'}</strong>.
-        Withdrawals are locked until your plan cycle completes to protect your earnings.
-      </div>
-      <div style="margin-top:0.75rem; display:flex; gap:1.5rem; flex-wrap:wrap;">
-        <div>
-          <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Active Investments</div>
-          <div style="font-weight:700; color:var(--fg);">${info.active_investments || 1}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700; color:var(--danger); font-size:0.95rem; margin-bottom:0.4rem;">
+          ${isRejected ? 'KYC Verification Rejected' : 'Account Pending KYC Verification'}
         </div>
-        <div>
-          <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Unlocks At</div>
-          <div style="font-weight:700; color:var(--fg);">${unlockDate}</div>
+        <div style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
+          ${isRejected
+            ? 'Your KYC verification was rejected. Please <strong style="color:var(--fg);">contact support</strong> to resolve your account status before you can withdraw funds.'
+            : 'Your account is currently under review by our compliance team. Withdrawals will be enabled once your identity is <strong style="color:var(--fg);">verified by administration</strong>.'}
         </div>
-        <div>
-          <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Time Remaining</div>
-          <div style="font-weight:700; color:var(--warning);">${timeStr}</div>
+        <div style="margin-top:0.9rem;">
+          <a href="mailto:support@nexayield.com" style="font-size:0.82rem; color:var(--accent); text-decoration:none; font-weight:600;">
+            Contact Support →
+          </a>
         </div>
       </div>
-    </div>
-  `;
+    `;
+  } else {
+    // ── Investment Lock Banner ──
+    const hours = info.hours_remaining || 0;
+    const days  = Math.floor(hours / 24);
+    const remH  = hours % 24;
+    const timeStr = days > 0
+      ? `${days}d ${remH}h remaining`
+      : `${hours}h remaining`;
+
+    const unlockDate = info.earliest_unlock
+      ? new Date(info.earliest_unlock).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+      : 'Next cycle completion';
+
+    banner.style.cssText = `
+      background: rgba(255,95,126,0.08);
+      border: 1px solid rgba(255,95,126,0.35);
+      border-radius: var(--r-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    `;
+    banner.innerHTML = `
+      <div style="flex-shrink:0; color:var(--danger); margin-top:0.1rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <div style="font-weight:700; color:var(--danger); font-size:0.95rem; margin-bottom:0.4rem;">
+          Withdrawal Locked — Active Plan in Progress
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
+          Your capital is currently deployed in <strong style="color:var(--fg);">${info.plan_name || 'an active investment'}</strong>.
+          Withdrawals are locked until your plan cycle completes to protect your earnings.
+        </div>
+        <div style="margin-top:0.75rem; display:flex; gap:1.5rem; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Active Investments</div>
+            <div style="font-weight:700; color:var(--fg);">${info.active_investments || 1}</div>
+          </div>
+          <div>
+            <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Unlocks At</div>
+            <div style="font-weight:700; color:var(--fg);">${unlockDate}</div>
+          </div>
+          <div>
+            <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); margin-bottom:0.15rem;">Time Remaining</div>
+            <div style="font-weight:700; color:var(--warning);">${timeStr}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   // Insert before the balance callout
   const balCallout = document.getElementById('with-avail-balance')?.closest('div[style]');
@@ -200,7 +241,7 @@ function setupWithdrawalForm() {
 
     // Double-check lock state at submit time
     if (withdrawalLocked) {
-      showToast('Withdrawals are locked while your investment plan is active.', 'error');
+      showToast('Withdrawals are currently locked. Please check the notice above.', 'error');
       return;
     }
 
@@ -257,6 +298,11 @@ function setupWithdrawalForm() {
         if (data.code === 'WITHDRAWAL_LOCKED') {
           withdrawalLocked = true;
           showLockBanner(data.data || {});
+          throw new Error(data.message);
+        }
+        if (data.code === 'KYC_PENDING') {
+          withdrawalLocked = true;
+          showLockBanner({ reason: 'kyc_pending', kyc_status: 'pending' });
           throw new Error(data.message);
         }
         throw new Error(data.message || 'Withdrawal failed');
