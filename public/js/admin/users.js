@@ -460,7 +460,11 @@ function setupCreateUserModal() {
         throw new Error(data.message || 'Failed to create investor account');
       }
 
-      showToast(`Investor registered! Credentials & plan confirmation sent via email.`, 'success');
+      if (data.data?.email_sent) {
+        showToast('Investor registered! Congratulations & plan email delivered.', 'success');
+      } else {
+        showToast('Investor registered, but email delivery failed. Check SMTP settings.', 'warning');
+      }
       modal.classList.remove('active');
       form.reset();
       await loadUsers();
