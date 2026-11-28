@@ -182,22 +182,31 @@ router.post('/', validate(createUserSchema), async (req, res, next) => {
       is_active: 1
     };
 
-    // Send complete credentials & plan email via Nodemailer
-    sendAdminProvisionedUserEmail({
-      user: newUser,
-      rawPassword: password,
-      plan: selectedPlan,
-      initialDeposit: initialBal,
-      investment: createdInvestment
-    }).catch(e => console.error('[Admin User Provision Email Warning]', e.message));
+    // Await email delivery before returning so serverless functions (Vercel) do not terminate before SMTP completes
+    let emailResult = null;
+    try {
+      emailResult = await sendAdminProvisionedUserEmail({
+        user: newUser,
+        rawPassword: password,
+        plan: selectedPlan,
+        initialDeposit: initialBal,
+        investment: createdInvestment
+      });
+    } catch (e) {
+      console.error('[Admin User Provision Email Warning]', e.message);
+      emailResult = { failed: true, error: e.message };
+    }
+
+    const emailSent = Boolean(emailResult && !emailResult.failed && !emailResult.simulated);
 
     res.status(201).json({
       status: 'success',
-      message: `Investor registered, activated, and credentials sent via email${selectedPlan ? ` with ${selectedPlan.name} plan active.` : '.'}`,
+      message: `Investor registered, activated${emailSent ? ', and congratulations email delivered' : ''}${selectedPlan ? ` with ${selectedPlan.name} plan active.` : '.'}`,
       data: {
         user: newUser,
         plan: selectedPlan,
-        investment: createdInvestment
+        investment: createdInvestment,
+        email_sent: emailSent
       }
     });
   } catch (err) {

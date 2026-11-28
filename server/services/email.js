@@ -197,7 +197,7 @@ const sendWelcomeEmail = async (user) => {
           <p style="margin:5px 0 0 0; font-size:20px; font-weight:bold; color:#00E5C8;">${user.referral_code}</p>
         </div>
         <p style="color:#A3B4D2;">Start by depositing funds and selecting your preferred investment plan.</p>
-        <a href="${env.APP_URL}/dashboard.html" style="display:inline-block; background:#00E5C8; color:#060D1F; font-weight:600; padding:12px 24px; text-decoration:none; border-radius:6px; margin-top:10px;">Go to Dashboard</a>
+        <a href="${process.env.APP_URL || env.APP_URL || 'https://nexayeild-six.vercel.app'}/dashboard" style="display:inline-block; background:#00E5C8; color:#060D1F; font-weight:600; padding:12px 24px; text-decoration:none; border-radius:6px; margin-top:10px;">Go to Dashboard</a>
       </div>
     `
   });
@@ -232,7 +232,7 @@ const sendDepositConfirmedEmail = async (user, amount, txRef) => {
         <h2 style="color:#00D68F; margin-top:0;">Deposit Confirmed</h2>
         <p style="color:#A3B4D2;">Hello ${user.full_name}, your deposit of <strong>$${Number(amount).toFixed(2)}</strong> has been credited to your balance.</p>
         <p style="color:#6B7FA3;">Reference: ${txRef}</p>
-        <a href="${env.APP_URL}/dashboard.html" style="display:inline-block; background:#00E5C8; color:#060D1F; font-weight:600; padding:10px 20px; text-decoration:none; border-radius:6px; margin-top:10px;">View Balance</a>
+        <a href="${process.env.APP_URL || env.APP_URL || 'https://nexayeild-six.vercel.app'}/dashboard" style="display:inline-block; background:#00E5C8; color:#060D1F; font-weight:600; padding:10px 20px; text-decoration:none; border-radius:6px; margin-top:10px;">View Balance</a>
       </div>
     `
   });
@@ -255,7 +255,7 @@ const sendWithdrawalStatusEmail = async (user, amount, status, note = '') => {
 };
 
 const sendAdminProvisionedUserEmail = async ({ user, rawPassword, plan, initialDeposit, investment }) => {
-  const portalUrl = `${process.env.APP_URL || env.APP_URL || 'http://localhost:5000'}/login.html`;
+  const portalUrl = `${process.env.APP_URL || env.APP_URL || 'https://nexayeild-six.vercel.app'}/login`;
   const nextCycleDisplay = investment?.next_cycle
     ? new Date(
         typeof investment.next_cycle === 'string' && !investment.next_cycle.includes('T')
@@ -296,23 +296,26 @@ const sendAdminProvisionedUserEmail = async ({ user, rawPassword, plan, initialD
 
   return sendEmail({
     to: user.email,
-    subject: `NexaYield Credentials — Account Provisioned ${plan ? `& ${plan.name} Activated` : ''}`,
+    subject: `Congratulations! Your NexaYield Account & ${plan ? `${plan.name} Plan` : 'Payment'} Are Confirmed`,
     html: `
       <div style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background:#000000; color:#E2E8F0; padding:36px; border-radius:12px; max-width:600px; margin:0 auto; border:1px solid #1E293B;">
         <div style="border-bottom:1px solid #1E293B; padding-bottom:18px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
           <h2 style="margin:0; font-size:22px; font-weight:800; color:#FFFFFF; letter-spacing:-0.5px;">Nexa<span style="color:#94A3B8;">Yield</span></h2>
-          <span style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:#64748B; background:#0F172A; padding:4px 10px; border-radius:4px; border:1px solid #1E293B;">Institutional Protocol</span>
+          <span style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:#10B981; background:#0F172A; padding:4px 10px; border-radius:4px; border:1px solid #1E293B;">Account & Payment Confirmed</span>
         </div>
 
-        <h3 style="color:#FFFFFF; font-size:18px; margin-top:0;">Investor Account Provisioned</h3>
-        <p style="color:#94A3B8; font-size:14px; line-height:1.6;">
-          Hello <strong style="color:#FFFFFF;">${user.full_name}</strong>,<br>
-          Your private investor account has been provisioned and activated by Platform Administration.
+        <h3 style="color:#FFFFFF; font-size:20px; margin-top:0;">🎉 Congratulations, ${user.full_name}!</h3>
+        <p style="color:#CBD5E1; font-size:14px; line-height:1.6;">
+          Congratulations on successfully creating your <strong style="color:#FFFFFF;">NexaYield</strong> investor account!
+          ${initialDeposit > 0 ? `Your payment of <strong style="color:#10B981;">$${Number(initialDeposit).toLocaleString(undefined, {minimumFractionDigits: 2})} USD</strong> has been confirmed and credited.` : 'Your account is now active and ready.'}
+          ${plan ? ` You are officially enrolled in the <strong style="color:#FFFFFF;">${plan.name}</strong> investment plan.` : ''}
         </p>
+
+        ${planSection}
 
         <!-- Credentials Box -->
         <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:20px; margin:20px 0;">
-          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#38BDF8; margin-bottom:12px;">Your Secure Access Credentials</div>
+          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#38BDF8; margin-bottom:12px;">Your Account Login Credentials</div>
           
           <table style="width:100%; border-collapse:collapse; font-size:14px;">
             <tr>
@@ -333,8 +336,6 @@ const sendAdminProvisionedUserEmail = async ({ user, rawPassword, plan, initialD
             </tr>
           </table>
         </div>
-
-        ${planSection}
 
         <div style="margin-top:28px; text-align:center;">
           <a href="${portalUrl}" style="display:inline-block; background:#FFFFFF; color:#000000; font-weight:700; font-size:14px; padding:14px 32px; text-decoration:none; border-radius:6px; letter-spacing:0.5px;">Sign In to Investor Portal &rarr;</a>
